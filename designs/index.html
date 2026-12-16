@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>INFRA — Pick a design</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=JetBrains+Mono:wght@400;500;700&family=Manrope:wght@300;400;500;700;800&family=Space+Grotesk:wght@300;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../shared/base.css">
+<style>
+body{background:#07080c;background-image:radial-gradient(rgba(255,255,255,.07) 1px,transparent 1.4px);background-size:7px 7px}
+.wrap{width:min(1280px,100% - 40px);margin-inline:auto}
+header{padding:70px 0 34px}
+h1{font-family:var(--display);text-transform:uppercase;font-weight:400;font-size:clamp(54px,8vw,120px);line-height:.9}
+h1 span{background:linear-gradient(95deg,#8b9bff,#a855f7 55%,#ff6a1a);-webkit-background-clip:text;background-clip:text;color:transparent}
+.lede{max-width:60ch;color:var(--dim);margin-top:18px}
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;padding-bottom:30px}
+.card{position:relative;border-radius:30px;overflow:hidden;background:#0d0e14;border:1px solid rgba(255,255,255,.1);display:flex;flex-direction:column;transition:transform .4s cubic-bezier(.2,.8,.2,1),border-color .3s}
+.card:hover{transform:translateY(-6px);border-color:rgba(255,255,255,.28)}
+.prev{position:relative;height:340px;overflow:hidden;isolation:isolate}
+.prev .t1,.prev .t2{position:absolute;left:24px;right:24px}
+.prev .band{position:absolute}
+.body{padding:22px 24px 26px;display:flex;flex-direction:column;gap:14px;flex:1}
+.body h2{font-family:var(--body);font-weight:800;font-size:26px;letter-spacing:-.01em}
+.body p{color:var(--dim);font-size:15px}
+.tags{display:flex;flex-wrap:wrap;gap:6px}
+.tags span{font-family:var(--mono);font-size:10px;letter-spacing:.12em;text-transform:uppercase;padding:6px 10px;border-radius:999px;border:1px solid rgba(255,255,255,.16);color:var(--dim)}
+dl{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;font-size:13.5px;margin-top:2px}
+dt{font-family:var(--mono);font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--faint);padding-top:3px}
+dd{color:var(--bone)}
+.go{margin-top:auto;display:flex;justify-content:space-between;align-items:center;gap:10px;padding-top:6px}
+.open{display:inline-flex;align-items:center;gap:12px;height:48px;padding:0 6px 0 22px;border-radius:999px;background:var(--bone);color:#0a0a0f;font-weight:800;font-size:14px}
+.open i{width:36px;height:36px;border-radius:50%;background:var(--pink);display:grid;place-items:center;color:#fff;font-style:normal;transition:transform .25s}
+.open:hover i{transform:rotate(45deg)}
+.letter{font-family:var(--display);font-size:64px;line-height:1;color:rgba(255,255,255,.14)}
+
+/* previews */
+.pA{background:#07080c}
+.pA::before{content:"";position:absolute;inset:0;background-image:radial-gradient(rgba(255,255,255,.1) 1px,transparent 1.4px);background-size:7px 7px}
+.pA .t1{top:26px;font-family:var(--display);text-transform:uppercase;font-size:38px;line-height:.9;color:#f2efe8}
+.pA .t2{top:66px;font-family:var(--display);text-transform:uppercase;font-size:38px;line-height:.9;background:linear-gradient(95deg,#8b9bff,#a855f7 60%,#d946ef);-webkit-background-clip:text;background-clip:text;color:transparent}
+.pA .band{right:22px;bottom:-30px;width:150px;height:240px;border-radius:70px;background:linear-gradient(160deg,#2b2d35,#0f1014);border:2px solid rgba(255,255,255,.18);transform:rotate(-14deg);box-shadow:0 0 60px rgba(255,90,31,.25)}
+.pA .band::after{content:"";position:absolute;left:30px;right:30px;top:60px;bottom:50px;border-radius:40px;background:radial-gradient(circle,#ff7a2a 2px,transparent 2.6px) 0 0/12px 12px,#07080c}
+.pA .data{position:absolute;left:24px;bottom:24px;width:168px;padding:14px 16px;border-radius:20px;background:linear-gradient(150deg,rgba(255,176,138,.6),rgba(120,40,90,.55));border:1px solid rgba(255,200,170,.35);backdrop-filter:blur(10px)}
+.pA .data b{display:block;font-weight:200;font-size:40px;line-height:1;color:#fff}
+.pA .data i{font-family:var(--mono);font-style:normal;font-size:9px;letter-spacing:.14em;color:rgba(255,255,255,.8)}
+.pB{background:radial-gradient(500px 300px at 80% 0,rgba(255,122,60,.28),transparent 60%),linear-gradient(180deg,#0a0f19,#060810)}
+.pB .tile{position:absolute;border-radius:20px;background:linear-gradient(165deg,rgba(255,255,255,.1),rgba(255,255,255,.03));border:1px solid rgba(255,255,255,.2);overflow:hidden}
+.pB .tile::after{content:"";position:absolute;left:0;right:0;bottom:-40%;height:80%;border-radius:50%;background:radial-gradient(closest-side,var(--g),transparent);filter:blur(10px)}
+.pB .tile span{position:absolute;left:14px;top:12px;z-index:1;font-family:var(--mono);font-size:9px;letter-spacing:.14em;color:rgba(255,255,255,.6);text-transform:uppercase}
+.pB .tile b{position:absolute;left:14px;bottom:12px;z-index:1;font-weight:200;font-size:34px;line-height:1;color:#fff}
+.pB .sw{position:absolute;left:20px;top:20px;display:flex;gap:7px}
+.pB .sw i{width:22px;height:22px;border-radius:7px;background:var(--c);box-shadow:0 0 12px var(--c)}
+.pC{background:#07030a}
+.pC::before{content:"";position:absolute;inset:0;background:radial-gradient(260px 220px at 68% 58%,rgba(255,150,60,.85),rgba(190,40,30,.5) 45%,transparent 70%);filter:blur(4px)}
+.pC::after{content:"";position:absolute;inset:0;background-image:radial-gradient(rgba(255,210,170,.55) 1.1px,transparent 1.6px);background-size:6px 6px;mask-image:radial-gradient(260px 220px at 68% 58%,#000,transparent 75%);-webkit-mask-image:radial-gradient(260px 220px at 68% 58%,#000,transparent 75%)}
+.pC .t1{top:24px;font-family:var(--display);text-transform:uppercase;font-size:50px;line-height:.9;color:#fbf1e4;z-index:2}
+.pC .t2{top:76px;font-family:var(--display);text-transform:uppercase;font-size:50px;line-height:.9;z-index:2;background:linear-gradient(95deg,#ff3b2a,#ff8a1f 50%,#ffd9a0);-webkit-background-clip:text;background-clip:text;color:transparent}
+.pC .bar{position:absolute;left:24px;right:24px;bottom:22px;height:3px;border-radius:3px;background:rgba(255,255,255,.12);z-index:2}
+.pC .bar i{display:block;width:55%;height:100%;border-radius:3px;background:linear-gradient(90deg,#b3121f,#ff6a1a,#ffd9a0)}
+.pC .ch{position:absolute;right:20px;top:20px;display:flex;flex-direction:column;gap:6px;align-items:flex-end;font-family:var(--mono);font-size:9px;letter-spacing:.14em;color:rgba(255,255,255,.4);z-index:2}
+.pC .ch b{color:#fff;font-weight:500}
+
+table{width:100%;border-collapse:collapse;margin:30px 0 0;font-size:14px}
+th,td{padding:14px 16px;text-align:left;vertical-align:top;border-bottom:1px solid rgba(255,255,255,.08)}
+th{font-family:var(--mono);font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--faint);font-weight:500}
+td:first-child{font-family:var(--mono);font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--dim);width:150px}
+td{color:var(--bone)}
+.tablewrap{overflow-x:auto;border-radius:20px;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.08)}
+.note{margin:28px 0 70px;padding:18px 22px;border-radius:20px;background:rgba(198,244,50,.06);border:1px solid rgba(198,244,50,.22);color:var(--dim);font-size:14px}
+.note b{color:var(--bone)}
+.note code{font-family:var(--mono);font-size:12px;color:var(--lime)}
+@media(max-width:1000px){.cards{grid-template-columns:1fr}}
+
+/* featured: D, the A + C mix */
+.feature{flex-direction:row;margin-bottom:20px;border-color:rgba(198,244,50,.4);box-shadow:0 0 0 1px rgba(198,244,50,.12),0 30px 80px rgba(168,85,247,.12)}
+.feature .prev{flex:1.15;height:auto;min-height:360px}
+.feature .body{flex:1}
+.badge{display:inline-flex;align-self:flex-start;font-family:var(--mono);font-size:10px;letter-spacing:.16em;text-transform:uppercase;padding:6px 12px;border-radius:999px;background:rgba(198,244,50,.12);border:1px solid rgba(198,244,50,.4);color:var(--lime)}
+.pD{background:#07080c}
+.pD::before{content:"";position:absolute;inset:0;background-image:radial-gradient(rgba(255,255,255,.1) 1px,transparent 1.4px);background-size:7px 7px}
+.pD .t1{top:30px;font-family:var(--display);text-transform:uppercase;font-size:56px;line-height:.9;color:#f2efe8;z-index:2}
+.pD .t2{top:88px;font-family:var(--display);text-transform:uppercase;font-size:56px;line-height:.9;z-index:2;background:linear-gradient(95deg,#8b9bff,#a855f7 60%,#d946ef);-webkit-background-clip:text;background-clip:text;color:transparent}
+.pD .heat{position:absolute;right:-40px;bottom:-60px;width:380px;height:300px;background:radial-gradient(closest-side,rgba(255,150,60,.85),rgba(190,40,30,.5) 50%,transparent 75%);filter:blur(3px);z-index:1}
+.pD .heat::after{content:"";position:absolute;inset:0;background-image:radial-gradient(rgba(7,8,12,.95) 1.3px,transparent 1.8px);background-size:6px 6px}
+.pD .band{position:absolute;left:34px;bottom:-34px;width:120px;height:196px;border-radius:60px;background:linear-gradient(160deg,#2b2d35,#0f1014);border:2px solid rgba(255,255,255,.18);transform:rotate(-12deg);z-index:2;box-shadow:0 20px 50px rgba(0,0,0,.6)}
+.pD .band::after{content:"";position:absolute;left:26px;right:26px;top:50px;bottom:40px;border-radius:34px;background:radial-gradient(circle,#ff7a2a 2px,transparent 2.6px) 0 0/11px 11px,#07080c}
+.pD .bar{position:absolute;left:24px;right:24px;bottom:18px;height:3px;border-radius:3px;background:rgba(255,255,255,.12);z-index:3}
+.pD .bar i{display:block;width:40%;height:100%;border-radius:3px;background:linear-gradient(90deg,#b3121f,#ff6a1a,#ffd9a0)}
+@media(max-width:1000px){.feature{flex-direction:column}.feature .prev{flex:none;min-height:340px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <p class="lbl"><span class="br">INFRA · three directions · pick one</span></p>
+  <h1 style="margin-top:16px">Pick your<br><span>look.</span></h1>
+  <p class="lede">Three complete one-page sites for the INFRA band, built from all ten of your references, plus <b>D, the A + C mix you asked for</b>. Same product, same honest copy, different personalities. Open each, scroll it, then tell me which to take forward.</p>
+</header>
+
+<article class="card feature">
+  <div class="prev pD"><div class="t1">Light you can't see.</div><div class="t2">Speed you can.</div><div class="heat"></div><div class="band"></div><div class="bar"><i></i></div></div>
+  <div class="body">
+    <span class="badge">Your pick · A + C mix</span>
+    <div style="display:flex;justify-content:space-between;align-items:flex-start"><h2>INFRA Mix</h2><span class="letter">D</span></div>
+    <p>A's poster typography and turn-and-pull-apart band, with C's dithered heat-art runner and pinned scroll film. Cool indigo for the product and data, thermal ember for the light and the body.</p>
+    <div class="tags"><span>Editorial hero</span><span>Dither reveal</span><span>4-chapter film</span><span>Turn &amp; pull apart</span></div>
+    <dl><dt>Flow</dt><dd>Hero, see the invisible (dither), how it works (film), turn and pull apart, one band whole day, live numbers, evidence, reserve.</dd><dt>Leads from</dt><dd>The five PNGs for the look, plus the heat art and glow cards from the JPGs.</dd><dt>Trade-off</dt><dd>Three 3D bands plus a WebGL veil on one page; the heaviest to run.</dd></dl>
+    <div class="go"><span class="draft">d-infra-mix.html</span><a class="open" href="d-infra-mix.html">Open D <i>→</i></a></div>
+  </div>
+</article>
+
+<div class="cards">
+  <article class="card">
+    <div class="prev pA"><div class="t1">Light you can't see.</div><div class="t2">Speed you can.</div><div class="data"><i>OXYGEN DELIVERY</i><b>3.3</b></div><div class="band"></div></div>
+    <div class="body">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start"><h2>Editorial</h2><span class="letter">A</span></div>
+      <p>Poster-like and type-driven. Giant condensed caps, mono bracket labels, a dot-grid page, and frosted data cards floating over the band.</p>
+      <div class="tags"><span>Condensed type</span><span>Dot-grid</span><span>Duotone athletes</span></div>
+      <dl><dt>Signature</dt><dd>"Turn and pull apart" slider that spins the band, then opens it with labelled callouts.</dd><dt>Leads from</dt><dd>The five PNGs (hero, band, exploded view, athlete frames).</dd><dt>Best for</dt><dd>A bold, premium launch page that reads like a campaign.</dd></dl>
+      <div class="go"><span class="draft">a-infra-editorial.html</span><a class="open" href="a-infra-editorial.html">Open A <i>→</i></a></div>
+    </div>
+  </article>
+
+  <article class="card">
+    <div class="prev pB">
+      <div class="sw"><i style="--c:#ff7a3c"></i><i style="--c:#ff4f9a"></i><i style="--c:#3b82f6"></i><i style="--c:#34d399"></i><i style="--c:#8b5cf6"></i></div>
+      <div class="tile" style="--g:rgba(255,122,60,.7);left:20px;top:64px;width:180px;height:120px"><span>Dose</span><b>76%</b></div>
+      <div class="tile" style="--g:rgba(139,92,246,.7);left:212px;top:64px;width:96px;height:120px"><span>BPM</span><b>142</b></div>
+      <div class="tile" style="--g:rgba(255,79,154,.6);left:20px;top:196px;width:110px;height:120px"><span>Rec</span><b>94</b></div>
+      <div class="tile" style="--g:rgba(59,130,246,.6);left:142px;top:196px;width:166px;height:120px"><span>Cadence</span><b>178</b></div>
+    </div>
+    <div class="body">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start"><h2>Liquid Glass Lab</h2><span class="letter">B</span></div>
+      <p>The product as an interface. Neon-rimmed glass, a bento of live widgets, and a glow picker that re-tints the whole page.</p>
+      <div class="tags"><span>Bento dashboard</span><span>5 glow themes</span><span>Signal orb</span></div>
+      <dl><dt>Signature</dt><dd>Switch Endure / Sprint / Recover and every widget responds; scroll to open the band layer by layer.</dd><dt>Leads from</dt><dd>The five UI-kit JPGs (glass, bento, swatches, dashboards).</dd><dt>Best for</dt><dd>Showing the app and data story; the most "tech product" feel.</dd></dl>
+      <div class="go"><span class="draft">b-liquid-glass-lab.html</span><a class="open" href="b-liquid-glass-lab.html">Open B <i>→</i></a></div>
+    </div>
+  </article>
+
+  <article class="card">
+    <div class="prev pC"><div class="t1">Light you<br>can't see.</div><div class="t2" style="top:126px">Heat you can.</div><div class="ch"><span>01 WRIST</span><span>02 LIGHT</span><b>03 BLOOD</b><span>04 MUSCLE</span><span>05 BAND</span></div><div class="bar"><i></i></div></div>
+    <div class="body">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start"><h2>Heat Cinema</h2><span class="letter">C</span></div>
+      <p>A scroll-driven film in thermal light. A dithered heat-art sprinter that turns to colour under your cursor, then one long pinned story.</p>
+      <div class="tags"><span>Heat art</span><span>Pinned scroll film</span><span>Dither reveal</span></div>
+      <dl><dt>Signature</dt><dd>Five chapters: wrist, light under skin, bloodstream, muscle, then the band opens up.</dd><dt>Leads from</dt><dd>The heat-art runner, glow cards and the duotone frames.</dd><dt>Best for</dt><dd>Emotion and story; the most cinematic and the most memorable.</dd></dl>
+      <div class="go"><span class="draft">c-heat-cinema.html</span><a class="open" href="c-heat-cinema.html">Open C <i>→</i></a></div>
+    </div>
+  </article>
+</div>
+
+<div class="tablewrap"><table>
+  <thead><tr><th></th><th>A · Editorial</th><th>B · Liquid Glass Lab</th><th>C · Heat Cinema</th></tr></thead>
+  <tbody>
+    <tr><td>Mood</td><td>Bold, premium, poster</td><td>Precise, techy, playful</td><td>Dramatic, cinematic, warm</td></tr>
+    <tr><td>Palette</td><td>Ink, bone, indigo → violet, ember on LEDs only</td><td>Navy-black, five swappable glows</td><td>Plum-black, crimson → orange → cream</td></tr>
+    <tr><td>Type</td><td>Anton, Manrope, JetBrains Mono</td><td>Space Grotesk, Manrope, thin numerals</td><td>Anton, Manrope, JetBrains Mono</td></tr>
+    <tr><td>Strongest at</td><td>Brand and the product object</td><td>Features and the app story</td><td>Emotion and the "why"</td></tr>
+    <tr><td>Trade-off</td><td>Least interactive beyond the slider</td><td>Least emotional; most UI-heavy</td><td>Longest scroll; heaviest to run</td></tr>
+  </tbody>
+</table></div>
+
+<div class="note"><b>Open these from the local server</b>, not by double-clicking the files: <code>http://localhost:8765/designs/</code>. Opened straight from disk, a browser blocks the 3D scripts and each page shows a flat band illustration instead. <b>Everything here is a draft:</b> INFRA is a working name, the band is a procedural model, athletes are illustrations, all numbers are demo values, and health claims are hedged placeholders pending legal review.</div>
+</div>
+</body>
+</html>

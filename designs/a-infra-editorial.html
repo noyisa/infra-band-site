@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>INFRA — Light you can't see. Speed you can. (Design A · Editorial)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=JetBrains+Mono:wght@400;500;700&family=Manrope:wght@300;400;500;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../shared/base.css">
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+<style>
+:root{--a:#a5b4fc;--b:#a855f7}
+body{background:#07080c}
+.page{position:relative;background-image:radial-gradient(rgba(255,255,255,.085) 1px,transparent 1.4px);background-size:7px 7px}
+.wrap{width:min(1280px,100% - 48px);margin-inline:auto}
+.disp{font-family:var(--display);text-transform:uppercase;line-height:.9;letter-spacing:.005em;font-weight:400}
+.grad{background:linear-gradient(95deg,#8b9bff 5%,#a855f7 55%,#d946ef 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+
+/* nav */
+nav{position:fixed;top:14px;left:50%;transform:translateX(-50%);z-index:50;width:min(1180px,100% - 28px);height:58px;border-radius:999px;display:flex;align-items:center;justify-content:space-between;padding:0 10px 0 24px;background:rgba(10,11,16,.6);border:1px solid var(--rim);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
+.logo{font-family:var(--display);font-size:24px;letter-spacing:.06em}
+.logo small{font-family:var(--mono);font-size:9px;letter-spacing:.2em;color:var(--dim);margin-left:10px;vertical-align:middle}
+nav .links{display:flex;gap:26px}
+nav .links a{font-family:var(--mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--dim);transition:color .2s}
+nav .links a:hover{color:var(--bone)}
+nav .cta{height:40px;padding:0 20px;border-radius:999px;background:var(--bone);color:#0a0a0f;font-weight:700;font-size:13px;display:grid;place-items:center}
+@media(max-width:820px){nav .links{display:none}}
+
+/* hero */
+.hero{min-height:100vh;display:grid;align-items:center;padding:110px 0 60px}
+.hero .wrap{display:grid;grid-template-columns:1.12fr .88fr;gap:20px;align-items:center}
+.eyebrow{margin-bottom:26px}
+h1{font-size:clamp(58px,7.6vw,122px)}
+h1 span{display:block}
+.lede{max-width:46ch;margin:30px 0 34px;font-size:clamp(16px,1.3vw,19px);color:var(--dim);font-weight:400}
+.lede b{color:var(--bone);font-weight:600}
+.ctas{display:flex;flex-wrap:wrap;gap:12px;margin-bottom:26px}
+.perks{display:flex;flex-wrap:wrap;gap:8px 22px}
+.stage{position:relative;height:min(78vh,720px);min-height:480px}
+.stage canvas.band{width:100%;height:100%;display:block}
+.stage .fb{position:absolute;inset:6% 12%}
+.card{position:absolute;padding:18px 20px;z-index:3}
+.card .t{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.grip{display:grid;grid-template-columns:repeat(2,4px);gap:3px}
+.grip i{width:4px;height:4px;border-radius:50%;background:rgba(255,255,255,.55)}
+.card.thr{left:-6%;top:46%;width:230px;background:linear-gradient(160deg,rgba(255,255,255,.12),rgba(255,255,255,.04))}
+.card.thr .n{font-weight:200;font-size:64px;line-height:1;letter-spacing:-.02em;margin:2px 0 14px}
+.card.thr .n small{font-size:18px;color:var(--dim);margin-left:6px;font-weight:400;letter-spacing:.04em}
+.card.oxy{right:-1%;bottom:6%;width:250px;background:linear-gradient(150deg,rgba(255,176,138,.55),rgba(120,40,90,.5) 70%);border-color:rgba(255,200,170,.35)}
+.card.oxy .n{display:flex;align-items:flex-end;gap:10px;margin:8px 0 4px}
+.card.oxy .n small{font-family:var(--mono);font-size:11px;letter-spacing:.12em;color:rgba(255,255,255,.8);padding-bottom:4px}
+.hint{position:absolute;left:50%;bottom:-6px;transform:translateX(-50%);padding:8px 16px;border-radius:999px;background:rgba(255,255,255,.06);border:1px solid var(--rim);white-space:nowrap;backdrop-filter:blur(12px);z-index:3}
+@media(max-width:980px){.hero .wrap{grid-template-columns:1fr}.stage{height:auto;min-height:0}.stage canvas.band{height:min(62vh,440px)}.stage .fb{position:relative;inset:auto;width:min(70%,300px);margin:0 auto}.card{position:relative;left:auto;right:auto;top:auto;bottom:auto;width:auto!important;margin-top:12px}.hint{position:static;transform:none;margin:14px auto 0;width:max-content}}
+@media(min-width:521px) and (max-width:980px){.card{display:inline-block;width:calc(50% - 8px)!important;vertical-align:top}.card.thr{margin-right:12px}}
+
+/* section scaffolding */
+section{position:relative}
+.sec{padding:clamp(80px,11vw,150px) 0}
+.sec h2{font-size:clamp(46px,6.6vw,104px);margin:14px 0 18px}
+.sec .sub{max-width:52ch;color:var(--dim);font-size:clamp(15px,1.2vw,18px)}
+.head{display:flex;justify-content:space-between;align-items:flex-end;gap:30px;flex-wrap:wrap;margin-bottom:44px}
+
+/* three frames */
+.frames{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.frame{position:relative;border-radius:26px;overflow:hidden;aspect-ratio:4/5;background:#1a1030}
+.frame img{width:100%;height:100%;object-fit:cover;transition:transform .8s cubic-bezier(.2,.8,.2,1)}
+.frame:hover img{transform:scale(1.04)}
+.frame figcaption{position:absolute;left:18px;bottom:18px;right:18px;display:flex;justify-content:space-between;align-items:center;font-family:var(--mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:#fff}
+.frame figcaption span{opacity:.6}
+.frame .tag{position:absolute;top:16px;left:16px;padding:6px 10px;border-radius:999px;background:rgba(10,8,20,.5);backdrop-filter:blur(8px);font-family:var(--mono);font-size:9px;letter-spacing:.16em;color:rgba(255,255,255,.7)}
+.frame:nth-child(2){margin-top:44px}
+@media(max-width:820px){.frames{grid-template-columns:1fr}.frame:nth-child(2){margin-top:0}.frame{aspect-ratio:5/4}}
+
+/* the band: turn & pull apart */
+.panel{position:relative;border-radius:36px;background:linear-gradient(180deg,#0e0f15,#0a0b10);border:1px solid rgba(255,255,255,.08);overflow:hidden;padding:clamp(22px,3vw,44px)}
+.panel .top{display:flex;justify-content:space-between;align-items:flex-start;gap:20px;flex-wrap:wrap;position:relative;z-index:2}
+.panel h3{font-size:clamp(34px,4.6vw,68px)}
+.panel p.s{max-width:44ch;color:var(--dim);margin-top:10px}
+.toggle{display:inline-flex;align-items:center;gap:10px;height:40px;padding:0 16px;border-radius:999px;background:rgba(255,255,255,.07);border:1px solid var(--rim);font-weight:600;font-size:13px}
+.toggle i{width:8px;height:8px;border-radius:50%;background:var(--lime);box-shadow:0 0 10px var(--lime)}
+.bandstage{position:relative;height:clamp(460px,62vh,640px);margin:6px 0 10px}
+.bandstage canvas.band{width:100%;height:100%;display:block}
+.bandstage .fb{position:absolute;inset:4% 30%}
+#callouts{position:absolute;inset:0;pointer-events:none}
+#callouts svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+#callouts .co{position:absolute;opacity:0;transition:opacity .5s;max-width:230px;font-family:var(--mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase}
+#callouts .co b{display:block;color:var(--bone);font-weight:700}
+#callouts .co span{display:block;color:var(--dim);margin-top:3px;text-transform:none;letter-spacing:.02em;font-family:var(--body);font-size:13px}
+#callouts.on .co{opacity:1}
+.parts{display:none;margin-top:14px;gap:14px;grid-template-columns:1fr 1fr}
+.parts div{padding:12px 14px;border-radius:16px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08)}
+.parts b{display:block;font-family:var(--mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase}
+.parts span{font-size:13px;color:var(--dim)}
+@media(max-width:820px){#callouts{display:none}.parts{display:grid}}
+.ctl{position:relative;z-index:2;padding:8px 4px 0}
+.ctl .row{display:flex;justify-content:space-between;margin-bottom:10px}
+.ctl .row .on{color:var(--bone)}
+.ctl .tickwrap{position:relative}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:34px;background:transparent;position:absolute;inset:0;cursor:ew-resize;margin:0}
+input[type=range]::-webkit-slider-runnable-track{background:transparent;height:34px}
+input[type=range]::-moz-range-track{background:transparent;height:34px}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:26px;height:26px;border-radius:50%;background:var(--bone);border:5px solid #0a0b10;box-shadow:0 0 0 1px var(--rim),0 4px 18px rgba(0,0,0,.6);margin-top:4px}
+input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;background:var(--bone);border:5px solid #0a0b10}
+.tickwrap .tickruler{pointer-events:none}
+.tickwrap .tickruler .mark{display:none}
+.note{margin-top:16px}
+
+/* heat art finale */
+.finale{position:relative;border-radius:36px;overflow:hidden;min-height:620px;display:grid;align-items:end;background:#12040f}
+.finale img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.finale::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(10,3,14,.85) 0%,rgba(10,3,14,.1) 60%),linear-gradient(0deg,rgba(10,3,14,.7),transparent 40%)}
+.finale .in{position:relative;z-index:2;padding:clamp(26px,4vw,60px);max-width:640px}
+.finale h2{font-size:clamp(52px,7vw,110px);margin:12px 0 16px}
+.finale .tag{position:absolute;top:22px;right:24px;z-index:3}
+
+/* live tiles */
+.tiles{display:grid;grid-template-columns:1.2fr 1fr 1fr;gap:18px}
+.tile{padding:24px;min-height:230px;display:flex;flex-direction:column;justify-content:space-between;overflow:hidden}
+.tile::after{content:"";position:absolute;left:-10%;right:-10%;bottom:-45%;height:80%;border-radius:50%;background:radial-gradient(closest-side,var(--g,rgba(168,85,247,.55)),transparent);filter:blur(18px);pointer-events:none}
+.tile h4{font-weight:200;font-size:56px;line-height:1;letter-spacing:-.02em}
+.tile h4 small{font-size:16px;color:var(--dim);font-weight:400;margin-left:6px}
+.tile .lbl{position:relative;z-index:1}
+.tile>*{position:relative;z-index:1}
+.tile.t2{--g:rgba(255,90,31,.5)}.tile.t3{--g:rgba(240,80,140,.5)}
+@media(max-width:900px){.tiles{grid-template-columns:1fr}}
+
+/* evidence */
+.evi{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.evi .glass{padding:28px;min-height:250px}
+.evi h4{font-family:var(--display);font-size:34px;text-transform:uppercase;margin:12px 0 10px;line-height:1}
+.evi p{color:var(--dim);font-size:15px}
+@media(max-width:900px){.evi{grid-template-columns:1fr}}
+
+/* reserve */
+.reserve{text-align:center;padding:clamp(90px,12vw,170px) 0}
+.reserve h2{font-size:clamp(70px,13vw,230px);line-height:.86}
+form{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:34px 0 14px}
+form input{height:56px;width:min(380px,100%);padding:0 22px;border-radius:999px;background:rgba(255,255,255,.06);border:1px solid var(--rim);color:var(--bone);font:inherit}
+form input::placeholder{color:var(--faint)}
+.msg{min-height:20px;color:var(--lime)}
+footer{padding:36px 0 60px;border-top:1px solid rgba(255,255,255,.08)}
+footer .wrap{display:flex;justify-content:space-between;gap:24px;flex-wrap:wrap}
+footer p{max-width:70ch}
+</style>
+</head>
+<body>
+<div class="page">
+
+<nav>
+  <a class="logo" href="#top">INFRA<small>850 NM</small></a>
+  <div class="links"><a href="#frames">Day</a><a href="#band">The band</a><a href="#heat">Heat</a><a href="#evidence">Evidence</a></div>
+  <a class="cta" href="#reserve">Reserve</a>
+</nav>
+
+<header class="hero" id="top">
+  <div class="wrap">
+    <div>
+      <p class="eyebrow lbl"><span class="br">INFRA BAND · SCREENLESS · 850 NM</span></p>
+      <h1 class="disp"><span>Light you can't see.</span><span class="grad">Speed you can.</span></h1>
+      <p class="lede">A screenless band. It sends invisible near-infrared light into your wrist, <b>designed to help your blood deliver oxygen</b> to the muscle that needs it. Research is early, and we say so below.</p>
+      <div class="ctas">
+        <a class="pill solid" href="#reserve">Reserve yours <span class="chip"><svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span></a>
+        <a class="pill ghost" href="#band">See how it works</a>
+      </div>
+      <div class="perks lbl"><span class="plus">Reserve for $0</span><span class="plus">No subscription</span><span class="plus">60-day return</span></div>
+      <p class="draft" style="margin-top:10px">Placeholder terms</p>
+    </div>
+    <div class="stage" id="heroStage">
+      <canvas class="band" id="heroBand" aria-label="Interactive 3D model of the INFRA band"></canvas>
+      <div class="fb" id="heroFb"></div>
+      <div class="card glass thr rv in"><div class="t"><span class="lbl">Threshold</span><span class="grip"><i></i><i></i><i></i><i></i></span></div><div class="n" id="thr">286<small>W</small></div><div id="thrRuler"></div></div>
+      <div class="card glass oxy rv in"><div class="t"><span class="lbl" style="color:rgba(255,255,255,.85)">Oxygen delivery</span><span class="grip"><i></i><i></i><i></i><i></i></span></div><div class="n" id="oxy"></div><span class="draft" style="color:rgba(255,255,255,.6)">Demo value</span></div>
+      <div class="hint lbl">Drag to spin · Tap to pulse</div>
+    </div>
+  </div>
+</header>
+
+<section class="sec" id="frames">
+  <div class="wrap">
+    <div class="head"><div><p class="lbl rv"><span class="br">One band. Whole day.</span></p><h2 class="disp rv">Run it.<br><span class="grad">Ride it. Recover.</span></h2></div><p class="sub rv">Built for the three hours that decide your week: the hard session, the long one, and the sleep that follows.</p></div>
+    <div class="frames">
+      <figure class="frame rv"><img id="fRun" alt="Illustration of a sprinter in motion"><span class="tag">PLACEHOLDER ART</span><figcaption><b>Run the hero</b><span>06:00</span></figcaption></figure>
+      <figure class="frame rv"><img id="fRide" alt="Illustration of a cyclist"><span class="tag">PLACEHOLDER ART</span><figcaption><b>Ride 6:30 AM</b><span>Long</span></figcaption></figure>
+      <figure class="frame rv"><img id="fRec" alt="Illustration of an athlete recovering"><span class="tag">PLACEHOLDER ART</span><figcaption><b>Recover 9:00 PM</b><span>Rest</span></figcaption></figure>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="band" style="padding-top:20px">
+  <div class="wrap">
+    <div class="panel">
+      <div class="top">
+        <div><p class="lbl"><span class="br">The band</span></p><h3 class="disp">Turn and pull apart</h3><p class="s">Drag the band sideways, or use the slider. Turn it to see the emitter array, then keep going to open it up.</p></div>
+        <span class="toggle"><i></i>Turn</span>
+      </div>
+      <div class="bandstage" id="bandStage">
+        <canvas class="band" id="bandCv" aria-label="Interactive exploded view of the INFRA band"></canvas>
+        <div class="fb" id="bandFb"></div>
+        <div id="callouts"><svg></svg></div>
+      </div>
+      <div class="parts" id="parts"></div>
+      <div class="ctl">
+        <div class="row lbl"><span id="zTurn" class="on">Turn</span><span id="zArr"><span class="br">Emitter array</span></span><span id="zOpen">Open</span></div>
+        <div class="tickwrap"><div id="slRuler"></div><input id="slider" type="range" min="0" max="1000" value="0" aria-label="Turn the band, then pull it apart"></div>
+        <p class="note draft">Illustrative render. Final renders come after the look is approved.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="heat" style="padding-top:20px">
+  <div class="wrap">
+    <div class="finale">
+      <img id="heatImg" alt="Illustration: thermal heat-art sprinter">
+      <span class="tag draft" style="color:rgba(255,255,255,.7)">Illustrative heat art</span>
+      <div class="in"><p class="lbl"><span class="br">Heat art for the finale</span></p><h2 class="disp">Light<br>under skin.</h2><p class="sub" style="color:rgba(255,255,255,.72)">Near-infrared light, shown here as heat. The band is designed to deliver a steady dose at the wrist, while your blood does the carrying.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="sec" style="padding-top:20px">
+  <div class="wrap">
+    <div class="head"><div><p class="lbl"><span class="br">Live read · demo data</span></p><h2 class="disp">Your numbers,<br><span class="grad">on your wrist.</span></h2></div><p class="sub">The band reads the dose back and sends it to your phone. These are example values.</p></div>
+    <div class="tiles">
+      <div class="glass tile dots-fine"><span class="lbl">Dose · session</span><h4 id="tDose">0<small>%</small></h4><div id="tSeg"></div></div>
+      <div class="glass tile t2 dots-fine"><span class="lbl">Heart rate</span><h4 id="tBpm">0<small>bpm</small></h4><div id="tHr"></div></div>
+      <div class="glass tile t3 dots-fine"><span class="lbl">Recovery</span><div id="tRing" style="align-self:center"></div><span class="draft">Demo</span></div>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="evidence">
+  <div class="wrap">
+    <div class="head"><div><p class="lbl"><span class="br">Evidence</span></p><h2 class="disp">What we know.<br><span class="grad">What we don't.</span></h2></div></div>
+    <div class="evi">
+      <div class="glass dots-fine rv"><p class="lbl plus">Early research</p><h4>Light at the wrist</h4><p>Studies of near-infrared light and exercise exist, mostly small and mixed. Some report benefits; others see none.</p></div>
+      <div class="glass dots-fine rv"><p class="lbl plus">Not proven</p><h4>Your result</h4><p>We do not claim the band raises blood oxygen or makes anyone faster. Results vary and are not guaranteed.</p></div>
+      <div class="glass dots-fine rv"><p class="lbl plus">Our promise</p><h4>We'll publish it</h4><p>Our own trial design and results will be public, including anything that doesn't go our way.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="reserve" id="reserve">
+  <div class="wrap">
+    <p class="lbl"><span class="br">Reserve</span></p>
+    <h2 class="disp"><span>Go</span> <span class="grad">further.</span></h2>
+    <form id="rf"><input type="email" required placeholder="you@email.com" aria-label="Email address"><button class="pill solid" type="submit">Reserve yours <span class="chip"><svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span></button></form>
+    <p class="msg" id="msg"></p>
+    <p class="perks lbl" style="justify-content:center"><span class="plus">Reserve for $0</span><span class="plus">No subscription</span><span class="plus">60-day return</span></p>
+  </div>
+</section>
+
+<footer><div class="wrap"><p class="draft">INFRA is a working name, not checked for trademarks. All renders are illustrations and drafts. All numbers are demo values. Claims on this page are placeholders pending legal and regulatory review. This form is a demo: nothing is sent or stored.</p><p class="draft">Design A · Editorial</p></div></footer>
+</div>
+
+<script src="../shared/fallback-band.js"></script>
+<script>
+/* Opened straight from disk: browsers block module scripts and CDN imports, so show a flat preview and say why. */
+if (!/^https?:$/.test(location.protocol)) {
+  document.documentElement.classList.add('file'); document.body.classList.add('no3d');
+  document.querySelectorAll('.fb').forEach(function (el) { INFRA_fallbackBand(el, {}); });
+  var b = document.createElement('div'); b.setAttribute('role', 'status');
+  b.style.cssText = 'position:fixed;bottom:12px;left:50%;transform:translateX(-50%);z-index:999;max-width:92vw;padding:10px 16px;border-radius:999px;background:#c6f432;color:#111;font:600 12px system-ui;text-align:center';
+  b.textContent = 'Opened from disk: flat preview only. Use http://localhost:8765/designs/ for the full experience.';
+  document.body.appendChild(b);
+}
+</script>
+
+<script type="module">
+import { heatRunner, duotoneFrame } from '../shared/athlete-art.js';
+import { dotMatrix, tickRuler, segBar, ring, hrLine, tween } from '../shared/widgets.js';
+
+/* ---- reveal on scroll ---- */
+const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { threshold: .12 });
+document.querySelectorAll('.rv').forEach(el => io.observe(el));
+
+/* ---- generated imagery ---- */
+document.getElementById('fRun').src = duotoneFrame('run', { w: 800, h: 1000 });
+document.getElementById('fRide').src = duotoneFrame('ride', { w: 800, h: 1000 });
+document.getElementById('fRec').src = duotoneFrame('recover', { w: 800, h: 1000 });
+document.getElementById('heatImg').src = heatRunner({ w: 1600, h: 900 });
+
+/* ---- hero data cards ---- */
+const oxyEl = document.getElementById('oxy'); oxyEl.innerHTML = dotMatrix('3.3', { dot: 6, gap: 3, on: '#fff', off: 'rgba(255,255,255,.16)' }) + '<small>L/MIN</small>';
+oxyEl.style.display = 'flex'; oxyEl.style.alignItems = 'flex-end'; oxyEl.style.gap = '10px';
+const thrRuler = tickRuler({ ticks: 40, accent: '#c6f432' }); document.getElementById('thrRuler').appendChild(thrRuler); thrRuler.setValue(.62);
+setInterval(() => { const v = 270 + Math.round(Math.random() * 34); document.getElementById('thr').firstChild.textContent = v; thrRuler.setValue((v - 250) / 80); }, 2600);
+
+/* ---- tiles ---- */
+const seg = segBar({ n: 26, accent: '#ff7a3c' }); document.getElementById('tSeg').appendChild(seg);
+const hr = hrLine({ w: 260, h: 70, a: '#ff7a3c', b: '#ffb86b' }); document.getElementById('tHr').appendChild(hr.el);
+const rg = ring({ size: 150, stroke: 12, a: '#f0508c', b: '#a855f7' }); document.getElementById('tRing').appendChild(rg);
+rg.querySelector('.in').innerHTML = '<div><div style="font-weight:200;font-size:40px;line-height:1">76<small style="font-size:14px;color:var(--dim)">%</small></div></div>';
+const tio = new IntersectionObserver(([e]) => { if (e.isIntersecting) { seg.setValue(.76); rg.setValue(.76); tween(document.getElementById('tDose'), 76, { fmt: v => Math.round(v) + '<small>%</small>' }); tween(document.getElementById('tBpm'), 142, { fmt: v => Math.round(v) + '<small>bpm</small>' }); tio.disconnect(); } }, { threshold: .3 });
+tio.observe(document.getElementById('tSeg'));
+/* tween writes text; use innerHTML variant */
+document.querySelectorAll('#tDose,#tBpm').forEach(el => { const d = Object.getOwnPropertyDescriptor(Node.prototype, 'textContent'); Object.defineProperty(el, 'textContent', { set(v) { el.innerHTML = v; }, get() { return d.get.call(el); } }); });
+
+/* ---- reserve form (demo) ---- */
+document.getElementById('rf').addEventListener('submit', e => { e.preventDefault(); document.getElementById('msg').textContent = 'Demo only: nothing was sent. On launch this would save your spot.'; });
+
+/* ---- 3D band ---- */
+let heroBand = null, bigBand = null;
+try {
+  const { createBand } = await import('../shared/band3d.js');
+  heroBand = createBand(document.getElementById('heroBand'), { drag: true });
+  bigBand = createBand(document.getElementById('bandCv'), { drag: true, parallax: false });
+  if (!heroBand || !bigBand) throw new Error('webgl');
+} catch (err) {
+  console.warn('3D unavailable, using illustration', err);
+  document.body.classList.add('no3d');
+  INFRA_fallbackBand(document.getElementById('heroFb'), {});
+  INFRA_fallbackBand(document.getElementById('bandFb'), {});
+}
+
+if (heroBand) {
+  heroBand.setView({ x: 0, y: .05, scale: 1.0 });
+  let t0 = performance.now();
+  heroBand.onFrame((dt, time) => { /* gentle auto-turn so the emitter face peeks */ heroBand.setTurn(.22 + .22 * Math.sin(time * .5)); });
+  document.getElementById('heroBand').addEventListener('click', () => heroBand.pulse());
+}
+
+/* ---- turn & pull apart ---- */
+const slider = document.getElementById('slider'), sr = tickRuler({ ticks: 60, accent: '#fff' }); document.getElementById('slRuler').appendChild(sr);
+const zT = document.getElementById('zTurn'), zA = document.getElementById('zArr'), zO = document.getElementById('zOpen'), callouts = document.getElementById('callouts');
+const NAMES = [
+  { k: 'shell', t: 'Graphite shell', s: 'Sealed. Swim-safe.' },
+  { k: 'array', t: '850 nm emitter array', s: '96 emitters.' },
+  { k: 'ring', t: 'Sensor ring', s: 'Reads the dose back.' },
+  { k: 'cell', t: '7-day cell', s: 'One charge a week.' },
+  { k: 'base', t: 'Base shell', s: 'Sits flush on the wrist.' },
+  { k: 'strap', t: 'Woven strap', s: 'Two sizes in the box.' },
+];
+document.getElementById('parts').innerHTML = NAMES.map(n => `<div><b>[ ${n.t} ]</b><span>${n.s}</span></div>`).join('');
+const svg = callouts.querySelector('svg'); const els = {};
+NAMES.forEach(n => { const d = document.createElement('div'); d.className = 'co'; d.innerHTML = `<b>[ ${n.t} ]</b><span>${n.s}</span>`; callouts.appendChild(d); els[n.k] = d; });
+function setSlider(v) {
+  const x = v / 1000; sr.setValue(x);
+  zT.classList.toggle('on', x < .45); zA.classList.toggle('on', x >= .45 && x < .62); zO.classList.toggle('on', x >= .62);
+  if (bigBand) { bigBand.setTurn(Math.min(1, x / .5)); bigBand.setExplode(Math.max(0, (x - .5) / .5)); }
+}
+slider.addEventListener('input', () => setSlider(+slider.value)); setSlider(0);
+if (bigBand) bigBand.onFrame(() => {
+  const e = bigBand.explodeValue, w = document.getElementById('bandStage').clientWidth; let lines = '';
+  const on = e > .88; callouts.classList.toggle('on', on);
+  if (on) NAMES.forEach(n => {
+    const p = bigBand.project(n.k, n.k === 'strap' ? [0, 0, 0] : null); if (!p) return;
+    const lx = Math.min(w - 240, p.x + 200), el = els[n.k]; el.style.left = (lx + 14) + 'px'; el.style.top = (p.y - 18) + 'px';
+    lines += `<circle cx="${p.x}" cy="${p.y}" r="3.5" fill="#fff"/><line x1="${p.x}" y1="${p.y}" x2="${lx}" y2="${p.y}" stroke="rgba(255,255,255,.5)" stroke-width="1"/>`;
+  });
+  svg.innerHTML = lines;
+});
+/* scrolling into the band section plays a gentle auto-demo once */
+let demoed = false; const demoIO = new IntersectionObserver(([e]) => { if (e.isIntersecting && !demoed && bigBand) { demoed = true; const t0 = performance.now(); (function step(n) { const u = Math.min(1, (n - t0) / 1800); slider.value = 450 * (1 - Math.pow(1 - u, 3)); setSlider(+slider.value); if (u < 1) requestAnimationFrame(step); })(t0); } }, { threshold: .5 });
+demoIO.observe(document.getElementById('bandStage'));
+</script>
+</body>
+</html>

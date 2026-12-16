@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>INFRA Design System 0.2</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=JetBrains+Mono:wght@400;500;700&family=Manrope:wght@200;300;400;500;700;800&family=Space+Grotesk:wght@300;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="shared/base.css">
+<style>
+body{background:#07080c;background-image:radial-gradient(rgba(255,255,255,.07) 1px,transparent 1.4px);background-size:7px 7px}
+.wrap{width:min(1180px,100% - 40px);margin-inline:auto}
+header{padding:64px 0 20px}
+h1{font-family:var(--display);text-transform:uppercase;font-weight:400;font-size:clamp(56px,8vw,120px);line-height:.9}
+h1 span{background:linear-gradient(95deg,#8b9bff,#a855f7 55%,#ff6a1a);-webkit-background-clip:text;background-clip:text;color:transparent}
+section{padding:46px 0;border-top:1px solid rgba(255,255,255,.08)}
+section>h2{font-family:var(--mono);font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:var(--dim);margin-bottom:22px;font-weight:500}
+section>h2 b{color:var(--bone)}
+.row{display:flex;flex-wrap:wrap;gap:14px;align-items:center}
+.sw{width:150px;border-radius:18px;overflow:hidden;border:1px solid rgba(255,255,255,.12);background:#0d0e14}
+.sw i{display:block;height:74px}
+.sw div{padding:10px 12px;font-family:var(--mono);font-size:10px;letter-spacing:.1em;line-height:1.6;color:var(--dim)}
+.sw b{display:block;color:var(--bone);font-weight:500}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+@media(max-width:860px){.grid2,.grid3{grid-template-columns:1fr}}
+.box{padding:22px;border-radius:24px;background:rgba(255,255,255,.035);border:1px solid rgba(255,255,255,.09)}
+.spec{font-family:var(--mono);font-size:10px;letter-spacing:.1em;color:var(--faint);margin-top:12px;line-height:1.7}
+.disp{font-family:var(--display);text-transform:uppercase;line-height:.9;font-weight:400}
+.grad{background:linear-gradient(95deg,#8b9bff,#a855f7 60%,#d946ef);-webkit-background-clip:text;background-clip:text;color:transparent}
+.heat{background:linear-gradient(95deg,#ff3b2a,#ff8a1f 50%,#ffd9a0);-webkit-background-clip:text;background-clip:text;color:transparent}
+.card{position:relative;border-radius:28px;padding:20px 22px;background:linear-gradient(160deg,rgba(255,255,255,.1),rgba(255,255,255,.035));border:1px solid var(--rim);backdrop-filter:blur(22px);overflow:hidden}
+.card.glow::after{content:"";position:absolute;left:0;right:0;bottom:-40%;height:80%;border-radius:50%;background:radial-gradient(closest-side,var(--g,rgba(255,122,60,.55)),transparent);filter:blur(16px);pointer-events:none}
+.card>*{position:relative;z-index:1}
+.rimcard{position:relative;border-radius:28px;padding:20px 22px;background:linear-gradient(165deg,rgba(255,255,255,.09),rgba(255,255,255,.025))}
+.rimcard::before{content:"";position:absolute;inset:0;border-radius:inherit;padding:1.2px;background:linear-gradient(140deg,rgba(255,255,255,.55),rgba(255,122,60,.7) 35%,rgba(120,100,255,.45) 65%,rgba(255,255,255,.12));-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude}
+.big{font-weight:200;font-size:56px;line-height:1;letter-spacing:-.02em}
+.callout{display:flex;align-items:center;gap:0;font-family:var(--mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;margin:8px 0}
+.callout i{width:7px;height:7px;border-radius:50%;background:#fff}.callout u{width:70px;height:1px;background:rgba(255,255,255,.5)}
+.callout b{margin-left:8px}.callout span{margin-left:10px;color:var(--dim);font-family:var(--body);text-transform:none;letter-spacing:0;font-size:13px}
+.do,.dont{padding:20px;border-radius:20px;font-size:14px;color:var(--dim)}
+.do{background:rgba(198,244,50,.05);border:1px solid rgba(198,244,50,.22)}.dont{background:rgba(240,80,140,.05);border:1px solid rgba(240,80,140,.22)}
+.do b,.dont b{display:block;font-family:var(--mono);font-size:10px;letter-spacing:.16em;text-transform:uppercase;margin-bottom:8px}
+.do b{color:var(--lime)}.dont b{color:var(--pink)}
+.do li,.dont li{margin-left:18px;margin-bottom:4px}
+pre{font-family:var(--mono);font-size:12px;line-height:1.7;color:#cfd3ff;background:#0b0c12;border:1px solid rgba(255,255,255,.09);border-radius:20px;padding:20px;overflow:auto}
+.imgs{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:14px}
+.imgs img{width:100%;height:100%;object-fit:cover;border-radius:20px;min-height:260px}
+@media(max-width:860px){.imgs{grid-template-columns:1fr 1fr}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <p class="lbl"><span class="br">INFRA · design system 0.2 · derived from all 10 references</span></p>
+  <h1 style="margin-top:14px">One system.<br><span>Three moods.</span></h1>
+  <p class="lbl" style="margin-top:18px;max-width:70ch;text-transform:none;letter-spacing:.02em;font-family:var(--body);font-size:15px;color:var(--dim)">The shared parts live in <code style="font-family:var(--mono);color:#cfd3ff">shared/</code>. Designs A, B and C reuse the same band, widgets and honest copy, and differ in palette, type and lead interaction.</p>
+</header>
+
+<section><h2><b>01</b> · Colour</h2>
+  <div class="row">
+    <div class="sw"><i style="background:#07080c"></i><div><b>Ink</b>#07080C · stage</div></div>
+    <div class="sw"><i style="background:#f2efe8"></i><div><b>Bone</b>#F2EFE8 · type</div></div>
+    <div class="sw"><i style="background:linear-gradient(90deg,#8b9bff,#a855f7)"></i><div><b>Indigo → violet</b>#8B9BFF → #A855F7</div></div>
+    <div class="sw"><i style="background:#ff5a1f"></i><div><b>Ember</b>#FF5A1F · LEDs, heat</div></div>
+    <div class="sw"><i style="background:#f0508c"></i><div><b>Pink</b>#F0508C · arrow chip</div></div>
+    <div class="sw"><i style="background:#c6f432"></i><div><b>Lime</b>#C6F432 · markers</div></div>
+    <div class="sw"><i style="background:linear-gradient(90deg,#b3121f,#ff6a1a,#ffd9a0)"></i><div><b>Thermal ramp</b>crimson → orange → cream</div></div>
+    <div class="sw"><i style="background:#0b0610"></i><div><b>Plum-black</b>#0B0610 · heat stage</div></div>
+  </div>
+  <p class="spec" style="margin-top:18px">THEME GLOWS (Design B): EMBER #FF7A3C · ROSE #FF4F9A · AZURE #3B82F6 · LIME #34D399 · VIOLET #8B5CF6. Rule: at most three hues per card, four per viewport.</p>
+</section>
+
+<section><h2><b>02</b> · Type</h2>
+  <div class="grid2">
+    <div class="box"><div class="disp" style="font-size:clamp(54px,7vw,96px)">Light you<br>can't see.<br><span class="grad">Speed you can.</span></div><p class="spec">DISPLAY · ANTON (OR BEBAS NEUE) · ALL CAPS · LINE-HEIGHT .9 · GRADIENT ON THE SECOND HALF</p></div>
+    <div class="box"><div style="font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:clamp(40px,5vw,68px);letter-spacing:-.025em;line-height:1">Invisible light.<br><span style="font-weight:300;color:#ffb86b">Visible edge.</span></div><p class="spec">HEADLINE (B) · SPACE GROTESK 600/300 · TIGHT TRACKING</p></div>
+    <div class="box"><p style="font-size:17px;color:var(--dim);max-width:46ch">A screenless band. It sends invisible near-infrared light into your wrist, designed to help your blood deliver oxygen to the muscle that needs it.</p><p class="spec">BODY · MANROPE 400 · 16–19 PX · MAX 46 CH</p></div>
+    <div class="box"><p class="lbl"><span class="br">850 nm emitter array</span></p><p class="lbl plus" style="margin-top:10px">Reserve for $0</p><p class="lbl" style="margin-top:10px"><b>RUN THE HERO</b> &nbsp; 06:00</p><p class="spec">LABELS · JETBRAINS MONO 11 PX · UPPERCASE · +.14EM · [ BRACKETS ] AND + PREFIXES</p></div>
+    <div class="box"><div class="big">286<small style="font-size:18px;color:var(--dim);font-weight:400;margin-left:6px">W</small></div><p class="spec">NUMERALS · MANROPE 200 · LARGE AND THIN</p></div>
+    <div class="box"><div id="dm"></div><p class="spec">DOT-MATRIX NUMERALS · 5×7 GRID · LIT / UNLIT DOTS</p></div>
+  </div>
+</section>
+
+<section><h2><b>03</b> · Buttons &amp; controls</h2>
+  <div class="row" style="gap:18px">
+    <a class="pill solid" href="#">Reserve yours <span class="chip"><svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span></a>
+    <a class="pill ghost" href="#">See how it works</a>
+    <span style="display:inline-flex;align-items:center;gap:10px;height:40px;padding:0 16px;border-radius:999px;background:rgba(255,255,255,.07);border:1px solid var(--rim);font-weight:600;font-size:13px"><i style="width:8px;height:8px;border-radius:50%;background:#c6f432;box-shadow:0 0 10px #c6f432"></i>Turn</span>
+  </div>
+  <div class="grid2" style="margin-top:22px"><div class="box"><div id="tick"></div><p class="spec" style="margin-top:34px">TICK RULER · MAJOR EVERY 6TH · MARKER WITH GLOW</p></div><div class="box"><div id="seg"></div><p class="spec" style="margin-top:16px">SEGMENTED CAPSULE BAR · 26 SEGMENTS</p></div></div>
+</section>
+
+<section><h2><b>04</b> · Cards</h2>
+  <div class="grid3">
+    <div class="card glow" style="min-height:190px;background:linear-gradient(150deg,rgba(255,176,138,.5),rgba(120,40,90,.5) 70%);--g:rgba(255,90,60,.5)"><span class="lbl" style="color:#fff">Oxygen delivery</span><div id="dm2" style="margin-top:14px"></div><p class="spec" style="color:rgba(255,255,255,.6)">FROSTED DATA CARD · PEACH → PLUM</p></div>
+    <div class="rimcard" style="min-height:190px"><span class="lbl">Dose</span><div class="big" style="margin-top:8px">76<small style="font-size:16px;color:var(--dim)">%</small></div><p class="spec">NEON-RIM GLASS · GRADIENT BORDER VIA MASK</p></div>
+    <div class="card glow" style="min-height:190px;--g:rgba(168,85,247,.6)"><span class="lbl">Recover</span><div class="big" style="margin-top:8px">94</div><p class="spec">GLOW CARD · LIT FROM BENEATH · ONE IDEA PER CARD</p></div>
+  </div>
+</section>
+
+<section><h2><b>05</b> · Product callouts</h2>
+  <div class="box" style="max-width:560px">
+    <div class="callout"><i></i><u></u><b>[ Graphite shell ]</b></div><div class="callout"><i></i><u></u><b>[ 850 nm emitter array ]</b><span>96 emitters.</span></div><div class="callout"><i></i><u></u><b>[ Sensor ring ]</b><span>Reads the dose back.</span></div><div class="callout"><i></i><u></u><b>[ 7-day cell ]</b><span>One charge a week.</span></div>
+    <p class="spec">LEADER LINES WITH DOT HOTSPOTS · MONO BRACKET NAME · ONE-LINE PLAIN DESCRIPTION</p>
+  </div>
+</section>
+
+<section><h2><b>06</b> · Imagery (all generated in code)</h2>
+  <div class="imgs"><img id="iH" alt="Heat art sprinter"><img id="iR" alt="Duotone run"><img id="iB" alt="Duotone ride"><img id="iC" alt="Duotone recover"></div>
+  <p class="spec">HEAT ART: THERMAL FIGURE ON PLUM, GLOWING VESSELS, BAND ON THE WRIST · DUOTONE: PERIWINKLE + PLUM, MOTION BLUR, FILM GRAIN · EVERYTHING LABELLED PLACEHOLDER ART.</p>
+</section>
+
+<section><h2><b>07</b> · Rules</h2>
+  <div class="grid2">
+    <div class="do"><b>Do</b><ul><li>One glow per card, lit from the bottom edge.</li><li>Big thin numerals, tiny mono labels.</li><li>Show the band early, large, and let people turn it.</li><li>Say "designed to help" and show the evidence.</li><li>Mark every render, number and photo as a draft.</li></ul></div>
+    <div class="dont"><b>Don't</b><ul><li>Don't state that it raises blood oxygen or speed as fact.</li><li>Don't put a screen on the band: it is screenless.</li><li>Don't mix more than three hues in a card.</li><li>Don't add cursor trails or floating particles for their own sake.</li><li>Don't copy the reference images onto the site.</li></ul></div>
+  </div>
+</section>
+
+<section><h2><b>08</b> · Tokens</h2>
+<pre>:root{
+  --ink:#07080c; --bone:#f2efe8; --dim:rgba(242,239,232,.55);
+  --a:#a5b4fc; --b:#a855f7; --hot:#ff5a1f; --pink:#f0508c; --lime:#c6f432;
+  --display:"Anton","Bebas Neue",Impact,sans-serif;
+  --body:"Manrope",system-ui,sans-serif;
+  --mono:"JetBrains Mono",ui-monospace,monospace;
+  --radius-card:28px; --radius-pill:999px;
+  --dot-grid:radial-gradient(rgba(255,255,255,.085) 1px,transparent 1.4px) 0 0/7px 7px;
+}
+/* band: screenless graphite pill, woven loop strap, 96 emitters (16×6), sensor ring, 7-day cell */</pre>
+</section>
+</div>
+
+<script type="module">
+import { dotMatrix, tickRuler, segBar } from './shared/widgets.js';
+import { heatRunner, duotoneFrame } from './shared/athlete-art.js';
+document.getElementById('dm').innerHTML = dotMatrix('286', { dot: 7, gap: 4 });
+document.getElementById('dm2').innerHTML = dotMatrix('3.3', { dot: 7, gap: 4 }) + '<span class="lbl" style="color:#fff">L/MIN</span>';
+document.getElementById('dm2').style.cssText = 'display:flex;align-items:flex-end;gap:10px;margin-top:14px';
+const t = tickRuler({ ticks: 48 }); document.getElementById('tick').appendChild(t); t.setValue(.62);
+const s = segBar({ n: 26, accent: '#ff7a3c' }); document.getElementById('seg').appendChild(s); s.setValue(.76);
+document.getElementById('iH').src = heatRunner({ w: 1000, h: 560 });
+document.getElementById('iR').src = duotoneFrame('run', { w: 500, h: 640 });
+document.getElementById('iB').src = duotoneFrame('ride', { w: 500, h: 640 });
+document.getElementById('iC').src = duotoneFrame('recover', { w: 500, h: 640 });
+</script>
+</body>
+</html>

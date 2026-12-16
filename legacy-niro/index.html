@@ -1,0 +1,1333 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NIRO — Invisible light. Visible edge.</title>
+<meta name="description" content="NIRO is a near-infrared performance band designed to help you hold your pace when it counts. Join the first 1,000.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+} }
+</script>
+<style>
+:root{
+  --bg:#05060a; --ink:#f4f5f8; --mute:rgba(244,245,248,.62); --dim:rgba(244,245,248,.38);
+  --c1:#ff4d1a; --c2:#ff2e63;
+  --mx:30%; --my:40%;
+  --mono:'JetBrains Mono',ui-monospace,Menlo,monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--ink);font-family:Inter,system-ui,-apple-system,sans-serif;font-weight:400;line-height:1.5;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+#aura{position:fixed;inset:0;z-index:0;opacity:0;pointer-events:none;background:radial-gradient(55% 38% at 50% 36%,#fff 0,var(--c1) 22%,var(--c2) 52%,transparent 78%)}
+#stage{position:fixed;inset:0;width:100%;height:100%;z-index:0;display:block}
+body.no-webgl #stage{display:none}
+body.no-webgl{background:radial-gradient(60% 50% at 70% 40%,color-mix(in srgb,var(--c1) 35%,transparent),transparent 70%),var(--bg)}
+section,header.nav{position:relative}
+a{color:inherit}
+.wrap{max-width:1180px;margin:0 auto;padding:0 28px}
+.mono{font-family:var(--mono);letter-spacing:.04em}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:var(--mute);display:inline-flex;align-items:center;gap:10px}
+.eyebrow i{width:7px;height:7px;border-radius:50%;background:var(--c1);box-shadow:0 0 14px 2px var(--c1);animation:pulse 1.6s ease-in-out infinite}
+@keyframes pulse{50%{opacity:.35;transform:scale(.7)}}
+
+/* nav */
+.nav{position:fixed;top:16px;left:0;right:0;z-index:50;display:flex;justify-content:center;pointer-events:none}
+.nav .bar{pointer-events:auto;display:flex;align-items:center;gap:28px;padding:10px 12px 10px 22px;border-radius:999px;background:rgba(14,15,22,.55);backdrop-filter:blur(20px) saturate(150%);border:1px solid rgba(255,255,255,.1)}
+.logo{font-weight:600;letter-spacing:.28em;font-size:14px;text-decoration:none}
+.logo b{color:var(--c1)}
+.nav a.link{font-size:13px;color:var(--mute);text-decoration:none}
+.nav a.link:hover{color:#fff}
+@media(max-width:640px){.nav a.link{display:none}}
+
+/* buttons */
+.btn{display:inline-flex;align-items:center;gap:10px;border:0;cursor:pointer;font:500 15px Inter,sans-serif;color:#fff;text-decoration:none;padding:15px 26px;border-radius:999px;background:linear-gradient(90deg,var(--c1),var(--c2));box-shadow:inset 0 0 0 1px rgba(255,255,255,.28),inset 0 -10px 20px rgba(0,0,0,.18),0 12px 44px -10px var(--c1);transition:transform .25s,box-shadow .25s}
+.btn:hover{transform:translateY(-2px);box-shadow:inset 0 0 0 1px rgba(255,255,255,.4),inset 0 -10px 20px rgba(0,0,0,.18),0 18px 54px -8px var(--c1)}
+.btn.ghost{background:rgba(255,255,255,.06);backdrop-filter:blur(14px);box-shadow:inset 0 0 0 1px rgba(255,255,255,.18)}
+.btn.sm{padding:10px 18px;font-size:13px}
+
+/* glass */
+.glass{position:relative;isolation:isolate;overflow:hidden;border-radius:30px;padding:28px;
+  background:radial-gradient(rgba(255,255,255,.06) 1px,transparent 1.4px) 0 0/7px 7px,linear-gradient(160deg,rgba(255,255,255,.08),rgba(255,255,255,.015) 60%),rgba(10,11,16,.55);
+  backdrop-filter:blur(22px) saturate(140%);-webkit-backdrop-filter:blur(22px) saturate(140%);
+  box-shadow:0 30px 80px -30px rgba(0,0,0,.8)}
+.glass::before{content:"";position:absolute;inset:0;border-radius:inherit;padding:1px;pointer-events:none;
+  background:linear-gradient(140deg,rgba(255,255,255,.55),rgba(255,255,255,.05) 38%,var(--c1) 120%);
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;opacity:.75}
+.glass::after{content:"";position:absolute;left:-25%;right:-25%;bottom:-62%;height:95%;z-index:-1;pointer-events:none;
+  background:radial-gradient(55% 55% at 50% 38%,#fff 0,var(--c1) 22%,var(--c2) 48%,transparent 72%);filter:blur(34px);opacity:.5;transition:opacity .5s}
+.glass:hover::after{opacity:.8}
+.glass h3{font-size:20px;font-weight:500;letter-spacing:-.01em;margin-bottom:8px}
+.glass p{color:var(--mute);font-size:15px}
+
+/* hero */
+.hero{min-height:100vh;display:flex;align-items:center;padding:120px 0 80px}
+.hero h1,.hl{font-weight:500;font-size:clamp(54px,9.4vw,138px);line-height:.92;letter-spacing:-.045em;margin:22px 0 26px;
+  background:radial-gradient(30% 90% at var(--mx) var(--my),#fff 0,rgba(255,255,255,0) 70%),linear-gradient(100deg,var(--c1) 0%,var(--c2) 38%,#ffd9c7 78%);
+  -webkit-background-clip:text;background-clip:text;color:transparent}
+.hero h1 span{display:block}
+.hero h1 .l2{font-weight:300;filter:drop-shadow(0 0 28px color-mix(in srgb,var(--c1) 45%,transparent))}
+.hero p.sub{max-width:480px;font-size:19px;color:var(--mute);font-weight:300}
+.hero .cta{display:flex;gap:12px;margin-top:34px;flex-wrap:wrap}
+.chips{display:flex;gap:10px;margin-top:46px;flex-wrap:wrap}
+.chip{font:400 12px var(--mono);color:var(--mute);padding:8px 14px;border-radius:999px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);backdrop-filter:blur(12px)}
+.scrollcue{position:absolute;bottom:26px;left:50%;transform:translateX(-50%);font:400 11px var(--mono);letter-spacing:.2em;color:var(--dim);display:flex;flex-direction:column;align-items:center;gap:10px}
+.scrollcue::after{content:"";width:1px;height:38px;background:linear-gradient(var(--c1),transparent);animation:drop 2s infinite}
+@keyframes drop{0%{transform:scaleY(0);transform-origin:top}50%{transform:scaleY(1);transform-origin:top}51%{transform-origin:bottom}100%{transform:scaleY(0);transform-origin:bottom}}
+
+/* wall */
+.wall{padding:22vh 0 14vh}
+.wall .line{display:block;font-weight:300;font-size:clamp(52px,12vw,190px);line-height:.98;letter-spacing:-.05em;color:#fff;clip-path:inset(0 100% 0 0);transition:clip-path 1.1s cubic-bezier(.7,0,.2,1)}
+.wall .line.in{clip-path:inset(0 0 0 0)}
+.wall .line em{font-style:normal;background:linear-gradient(90deg,var(--c1),var(--c2));-webkit-background-clip:text;background-clip:text;color:transparent;font-weight:500}
+.wall .line:nth-child(2){margin-left:8vw;transition-delay:.12s}
+.wall .line:nth-child(3){margin-left:16vw;transition-delay:.24s}
+.wall .ask{margin-top:9vh;max-width:540px;font-size:clamp(22px,2.4vw,30px);font-weight:300;line-height:1.3;color:var(--ink)}
+.wall .ask span{color:var(--mute)}
+.pains{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:9vh}
+@media(max-width:900px){.pains{grid-template-columns:1fr 1fr}}
+.pains .glass{padding:22px;border-radius:26px}
+.pains .n{font:400 12px var(--mono);color:var(--c1);margin-bottom:34px;display:block}
+.pains h3{font-size:17px}
+.pains p{font-size:14px}
+
+/* beats (light section) */
+.beat{min-height:90vh;display:flex;align-items:center}
+.beat.right .glass{margin-left:auto}
+.beat .glass{max-width:480px}
+.beat h2,.sec h2{font-weight:400;font-size:clamp(36px,5.2vw,72px);letter-spacing:-.04em;line-height:1;margin:16px 0 18px}
+.beat h2 em,.sec h2 em{font-style:normal;background:linear-gradient(90deg,var(--c1),var(--c2));-webkit-background-clip:text;background-clip:text;color:transparent}
+.note{font:400 11px var(--mono);color:var(--dim);margin-top:18px;letter-spacing:.04em}
+.beat .glass p+p{margin-top:12px}
+
+/* anatomy */
+.anat{padding:12vh 0}
+.anat .list{margin-left:auto;max-width:460px;display:flex;flex-direction:column;gap:14px}
+.anat .item{padding:20px 22px;border-radius:24px;display:grid;grid-template-columns:34px 1fr;gap:14px;align-items:start}
+.anat .item b{font:500 12px var(--mono);color:var(--c1);padding-top:3px}
+.anat .item h3{font-size:17px;margin-bottom:4px}
+.anat .item p{font-size:14px}
+
+/* sections */
+.sec{padding:14vh 0}
+.sec .head{max-width:720px;margin-bottom:56px}
+.sec .head p{color:var(--mute);font-size:18px;font-weight:300}
+
+/* evidence */
+.ev{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+@media(max-width:900px){.ev{grid-template-columns:1fr}}
+.ev .glass{min-height:300px;display:flex;flex-direction:column}
+.ev .tag{font:500 11px var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--c1);margin-bottom:auto;padding-bottom:34px}
+.ev ul{list-style:none;margin-top:10px}
+.ev li{color:var(--mute);font-size:14px;padding:7px 0 7px 18px;position:relative;border-top:1px solid rgba(255,255,255,.07)}
+.ev li::before{content:"";position:absolute;left:0;top:15px;width:6px;height:6px;border-radius:50%;background:var(--c1)}
+
+/* modes bento */
+.tabs{display:inline-flex;padding:5px;border-radius:999px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);backdrop-filter:blur(14px);margin-bottom:26px}
+.tabs button{font:500 14px Inter,sans-serif;color:var(--mute);background:none;border:0;padding:11px 24px;border-radius:999px;cursor:pointer;transition:.3s}
+.tabs button.on{color:#fff;background:linear-gradient(90deg,var(--c1),var(--c2));box-shadow:0 8px 30px -8px var(--c1)}
+.bento{display:grid;grid-template-columns:repeat(6,1fr);grid-auto-rows:150px;gap:14px}
+.bento .glass{padding:20px;border-radius:28px;display:flex;flex-direction:column}
+.bento .lab{font:400 11px var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--mute)}
+.t-ring{grid-column:span 2;grid-row:span 2;align-items:center;justify-content:center;text-align:center}
+.t-big{grid-column:span 2;grid-row:span 2;justify-content:space-between}
+.t-wave{grid-column:span 2}
+.t-seg{grid-column:span 2}
+.t-time{grid-column:span 2}
+.t-desc{grid-column:span 4}
+@media(max-width:900px){.bento{grid-template-columns:repeat(2,1fr)}.t-ring,.t-big,.t-wave,.t-seg,.t-time{grid-column:span 2}.t-desc{grid-column:span 2}.t-ring,.t-big{grid-row:span 2}}
+.ring{width:190px;height:190px;position:relative}
+.ring svg{width:100%;height:100%;transform:rotate(-90deg);filter:drop-shadow(0 0 16px var(--c1))}
+.ring .val{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.ring .val b{font-weight:300;font-size:48px;letter-spacing:-.04em;line-height:1}
+.ring .val span{font:400 11px var(--mono);color:var(--mute);margin-top:4px}
+#ringArc{transition:stroke-dashoffset 1.1s cubic-bezier(.2,.8,.2,1)}
+.numeral{font-weight:300;font-size:clamp(64px,8vw,112px);letter-spacing:-.06em;line-height:.9;background:linear-gradient(180deg,#fff,color-mix(in srgb,var(--c1) 60%,#fff));-webkit-background-clip:text;background-clip:text;color:transparent}
+.numeral small{font-size:.26em;letter-spacing:0;color:var(--mute);-webkit-text-fill-color:var(--mute);margin-left:6px;font-weight:400}
+.wave{width:100%;height:60px;margin-top:auto}
+.wave path{fill:none;stroke:var(--c1);stroke-width:2.2;filter:drop-shadow(0 0 6px var(--c1))}
+.segs{display:flex;gap:4px;margin-top:auto;height:44px;align-items:stretch}
+.segs i{flex:1;border-radius:3px;background:rgba(255,255,255,.1);transition:background .35s,box-shadow .35s}
+.segs i.on{background:linear-gradient(var(--c1),var(--c2));box-shadow:0 0 10px -2px var(--c1)}
+.time{font:300 clamp(30px,3.4vw,42px)/1 var(--mono);letter-spacing:-.04em;margin-top:auto}
+.t-desc p{font-size:17px;color:var(--ink);font-weight:300;max-width:520px}
+.demo{position:absolute;top:14px;right:18px;font:400 9px var(--mono);letter-spacing:.14em;color:var(--dim)}
+
+/* personas */
+.people{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+@media(max-width:900px){.people{grid-template-columns:1fr}}
+.people .glass{min-height:340px;display:flex;flex-direction:column}
+.people .role{font:400 11px var(--mono);letter-spacing:.14em;color:var(--c1);text-transform:uppercase}
+.people h3{font-size:26px;font-weight:400;letter-spacing:-.03em;margin:14px 0 auto;line-height:1.1}
+.people .row{border-top:1px solid rgba(255,255,255,.09);padding-top:12px;margin-top:12px}
+.people .row span{font:400 10px var(--mono);letter-spacing:.14em;color:var(--dim);text-transform:uppercase;display:block;margin-bottom:3px}
+.people .row div{font-size:14px;color:var(--mute)}
+
+/* CTA */
+.cta-sec{padding:12vh 0 8vh}
+.knock{background:#000;mix-blend-mode:multiply;padding:6vh 0;margin-bottom:6vh}
+.knock h2{font-weight:600;font-size:clamp(70px,17vw,270px);letter-spacing:-.06em;line-height:.85;color:#fff;text-align:center;text-transform:uppercase}
+.signup{max-width:560px;margin:0 auto;text-align:center}
+.signup p{color:var(--mute);font-size:18px;font-weight:300;margin-bottom:26px}
+.form{display:flex;gap:8px;padding:7px;border-radius:999px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.16);backdrop-filter:blur(16px)}
+.form input{flex:1;min-width:0;background:none;border:0;outline:0;color:#fff;font:400 15px Inter,sans-serif;padding:0 20px}
+.form input::placeholder{color:var(--dim)}
+.msg{min-height:24px;margin-top:16px;font:400 12px var(--mono);color:var(--mute)}
+.fine{max-width:760px;margin:70px auto 0;text-align:center;font-size:12px;color:var(--dim);line-height:1.6;padding:0 28px}
+footer{padding:30px 28px 50px;text-align:center;font:400 11px var(--mono);letter-spacing:.14em;color:var(--dim)}
+
+.reveal{opacity:0;transform:translateY(26px);transition:opacity .9s,transform .9s cubic-bezier(.2,.7,.2,1)}
+.reveal.in{opacity:1;transform:none}
+@media(prefers-reduced-motion:reduce){
+  *{animation:none!important;transition:none!important}
+  .reveal{opacity:1;transform:none}
+  .wall .line{clip-path:none}
+}
+
+/* ================= INTERACTION LAYER ================= */
+.hero,#light,.anat{user-select:none;-webkit-user-select:none;touch-action:pan-y}
+.hero{overflow:clip;cursor:grab}
+body.dragging,body.dragging *{cursor:grabbing!important}
+
+/* custom cursor + ember trail */
+#cring{position:fixed;left:0;top:0;width:34px;height:34px;border-radius:50%;border:1px solid rgba(255,255,255,.55);z-index:100;pointer-events:none;
+  transition:width .25s,height .25s,background .25s,border-color .25s;mix-blend-mode:difference;will-change:transform}
+#cring.big{width:68px;height:68px;background:rgba(255,255,255,.14)}
+#cring.down{width:20px;height:20px;background:rgba(255,255,255,.5)}
+#trail{position:fixed;inset:0;width:100%;height:100%;z-index:90;pointer-events:none}
+@media(pointer:coarse){#cring,#trail{display:none}}
+
+/* infrared lens (hero) */
+.ir{position:absolute;inset:0;z-index:5;pointer-events:none;
+  -webkit-mask-image:radial-gradient(circle 160px at var(--lx,62%) var(--ly,42%),#000 0,#000 58%,transparent 100%);
+  mask-image:radial-gradient(circle 160px at var(--lx,62%) var(--ly,42%),#000 0,#000 58%,transparent 100%);
+  background:radial-gradient(circle 190px at var(--lx,62%) var(--ly,42%),color-mix(in srgb,var(--c2) 42%,transparent),color-mix(in srgb,var(--c1) 12%,transparent) 70%,transparent 100%)}
+.ir svg{position:absolute;inset:0;width:100%;height:100%}
+.ir svg path{fill:none;stroke:#fff;stroke-linecap:round;vector-effect:non-scaling-stroke;filter:drop-shadow(0 0 4px var(--c1))}
+.ir b{position:absolute;font:500 clamp(13px,1.6vw,22px) var(--mono);letter-spacing:.24em;color:#fff;text-shadow:0 0 14px var(--c1);white-space:nowrap}
+.lens{position:absolute;left:var(--lx,62%);top:var(--ly,42%);width:320px;height:320px;margin:-160px 0 0 -160px;border-radius:50%;z-index:6;pointer-events:none;
+  border:1px solid rgba(255,255,255,.3);box-shadow:0 0 70px -12px var(--c1),inset 0 0 50px -14px var(--c1)}
+.lens::before,.lens::after{content:"";position:absolute;background:rgba(255,255,255,.4)}
+.lens::before{left:50%;top:-10px;width:1px;height:22px}
+.lens::after{top:50%;left:-10px;height:1px;width:22px}
+.hint{position:absolute;left:50%;transform:translateX(-50%);bottom:26px;z-index:7;font:500 11px var(--mono);letter-spacing:.14em;color:#fff;display:flex;gap:12px;align-items:center;pointer-events:none;padding:11px 20px;border-radius:999px;background:rgba(14,15,20,.7);backdrop-filter:blur(16px);box-shadow:inset 0 0 0 1px rgba(255,255,255,.14);white-space:nowrap}
+.hint i{width:14px;height:14px;border-radius:50%;border:1px solid var(--c1);box-shadow:0 0 12px var(--c1);animation:pulse 1.6s infinite}
+@media(max-width:700px){.lens{width:200px;height:200px;margin:-100px 0 0 -100px}}
+
+/* nav extras */
+.prog{width:30px;height:30px;transform:rotate(-90deg)}
+.prog circle{fill:none;stroke-width:2.5}
+.prog .t{stroke:rgba(255,255,255,.12)}
+.prog .v{stroke:var(--c1);stroke-linecap:round;stroke-dasharray:94.25;stroke-dashoffset:94.25;filter:drop-shadow(0 0 4px var(--c1))}
+.snd{display:inline-flex;align-items:center;gap:8px;background:none;border:1px solid rgba(255,255,255,.14);color:var(--mute);font:400 11px var(--mono);letter-spacing:.12em;padding:7px 12px;border-radius:999px;cursor:pointer}
+.snd span{width:8px;height:8px;border-radius:50%;background:var(--dim)}
+.snd[aria-pressed=true]{color:#fff;border-color:var(--c1)}
+.snd[aria-pressed=true] span{background:var(--c1);box-shadow:0 0 10px var(--c1)}
+.snd.thump span{animation:beat .3s}
+@keyframes beat{0%{transform:scale(2)}100%{transform:scale(1)}}
+@media(max-width:640px){.snd b{display:none}.nav .bar{gap:14px}}
+
+/* tilt + glare */
+.glass{transform:perspective(900px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));transition:transform .35s ease-out}
+.reveal.in{transform:perspective(900px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg))}
+.reveal.in.live{transition:transform .12s ease-out,opacity .9s}
+.glare{position:absolute;inset:0;border-radius:inherit;pointer-events:none;opacity:0;transition:opacity .3s;z-index:2;mix-blend-mode:soft-light;
+  background:radial-gradient(circle at var(--gx,50%) var(--gy,50%),rgba(255,255,255,.55),transparent 55%)}
+.glass:hover .glare{opacity:1}
+
+/* magnetic buttons */
+.btn{transform:translate(var(--tx,0px),var(--ty,0px))}
+.btn:hover{transform:translate(var(--tx,0px),calc(var(--ty,0px) - 2px))}
+
+/* kinetic marquee */
+.marquee{position:relative;overflow:hidden;padding:5vh 0;white-space:nowrap;pointer-events:none}
+.marquee .track{display:inline-block;will-change:transform}
+.marquee span{display:inline-block;font-weight:600;font-size:clamp(56px,11vw,170px);letter-spacing:-.05em;line-height:1;text-transform:uppercase;margin-right:.35em;
+  color:transparent;-webkit-text-stroke:1px rgba(255,255,255,.34)}
+.marquee span.f{-webkit-text-stroke:0;background:linear-gradient(90deg,var(--c1),var(--c2));-webkit-background-clip:text;background-clip:text}
+
+/* hold to emit */
+.holdbtn{position:relative;width:132px;height:132px;margin:22px 0 4px;border:0;background:none;cursor:pointer;color:#fff;border-radius:50%;touch-action:none}
+.holdbtn svg{width:100%;height:100%;transform:rotate(-90deg);filter:drop-shadow(0 0 14px var(--c1))}
+.holdbtn circle{fill:none;stroke-width:5}
+.holdbtn .bg{stroke:rgba(255,255,255,.13)}
+.holdbtn .arc{stroke:var(--c1);stroke-linecap:round;stroke-dasharray:326.7;stroke-dashoffset:326.7}
+.holdbtn span{position:absolute;inset:14px;border-radius:50%;display:flex;align-items:center;justify-content:center;font:500 13px var(--mono);letter-spacing:.2em;
+  background:radial-gradient(circle,color-mix(in srgb,var(--c1) calc(var(--ch,0)*70%),rgba(255,255,255,.05)),rgba(255,255,255,.03) 75%);box-shadow:inset 0 0 0 1px rgba(255,255,255,.14);transform:scale(calc(1 - var(--ch,0)*.08))}
+.holdbtn.on span{color:#fff}
+
+/* mode switch ripple */
+.ripple{position:fixed;width:20px;height:20px;margin:-10px 0 0 -10px;border-radius:50%;border:2px solid var(--c1);z-index:80;pointer-events:none;box-shadow:0 0 40px var(--c1),inset 0 0 40px var(--c1);animation:rip .9s ease-out forwards}
+@keyframes rip{to{transform:scale(90);opacity:0}}
+
+/* anatomy items respond */
+.anat .item{cursor:default;transition:transform .35s,border-color .3s}
+.anat .item:hover::after{opacity:.9}
+
+@media(prefers-reduced-motion:reduce){#cring,#trail,.lens{display:none}.ir{display:none}}
+
+/* ================= CELL JOURNEY ================= */
+.journey{height:560vh}
+.jpin{position:sticky;top:0;height:100vh;overflow:hidden}
+.jstage{position:relative;height:100vh}
+.jcard{position:absolute;left:0;bottom:12vh;width:min(460px,100%);opacity:0;translate:0 26px;pointer-events:none;
+  transition:opacity .6s,translate .6s cubic-bezier(.2,.7,.2,1),transform .35s ease-out}
+.jcard.on{opacity:1;translate:0 0;pointer-events:auto}
+.jcard h2{font-weight:400;font-size:clamp(34px,4.6vw,60px);letter-spacing:-.04em;line-height:1;margin:14px 0 14px}
+.jcard h2 em{font-style:normal;background:linear-gradient(90deg,var(--c1),var(--c2));-webkit-background-clip:text;background-clip:text;color:transparent}
+.jstep{position:absolute;right:28px;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:22px;align-items:flex-end;z-index:3}
+.jstep button{display:flex;align-items:center;gap:12px;background:none;border:0;cursor:pointer;color:var(--dim);font:400 11px var(--mono);letter-spacing:.16em;text-transform:uppercase;transition:color .4s}
+.jstep button i{width:12px;height:12px;border-radius:50%;border:1px solid currentColor;transition:.4s}
+.jstep button.on{color:#fff}
+.jstep button.on i{background:var(--c1);border-color:var(--c1);box-shadow:0 0 16px 2px var(--c1);transform:scale(1.25)}
+.jstep button.done{color:var(--mute)}
+.jstep button.done i{background:rgba(255,255,255,.35);border-color:transparent}
+.jmeter{position:absolute;right:33px;top:calc(50% - 110px);width:2px;height:220px;background:rgba(255,255,255,.1);border-radius:2px;z-index:2}
+.jmeter span{display:block;width:100%;height:0;background:linear-gradient(var(--c1),var(--c2));border-radius:2px;box-shadow:0 0 12px var(--c1)}
+.jtag{position:absolute;left:0;top:14vh;font:400 11px var(--mono);letter-spacing:.16em;color:var(--dim);display:flex;gap:10px;align-items:center}
+.jtag i{width:7px;height:7px;border-radius:50%;background:var(--c1);box-shadow:0 0 12px var(--c1);animation:pulse 1.6s infinite}
+@media(max-width:700px){.jcard{bottom:8vh}.jstep button b{display:none}.jstep{right:14px;gap:18px}.jmeter{right:19px}.jtag{top:11vh;font-size:10px}}
+
+/* ================= DITHER VEIL ================= */
+.veilbox{position:relative;border-radius:30px;overflow:hidden;height:min(74vh,680px);background:#06070c;box-shadow:0 30px 80px -30px rgba(0,0,0,.85)}
+.veilbox::after{content:"";position:absolute;inset:0;border-radius:inherit;border:1px solid rgba(255,255,255,.14);pointer-events:none;z-index:2}
+#veil{position:absolute;inset:0;cursor:none}
+.vtag{position:absolute;bottom:16px;right:20px;z-index:3;font:400 10px var(--mono);letter-spacing:.16em;color:rgba(255,255,255,.55);pointer-events:none;mix-blend-mode:difference}
+.vctl{position:absolute;left:16px;top:14px;z-index:3;display:flex;gap:4px;padding:5px;border-radius:999px;max-width:calc(100% - 24px);overflow-x:auto;
+  background:rgba(10,11,16,.62);backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,.14)}
+.vctl button{font:500 12px Inter,sans-serif;color:var(--mute);background:none;border:0;padding:9px 15px;border-radius:999px;cursor:pointer;white-space:nowrap;transition:.25s}
+.vctl button.on,.vctl button[aria-pressed=true]{color:#fff;background:linear-gradient(90deg,var(--c1),var(--c2));box-shadow:0 6px 22px -8px var(--c1)}
+.vctl .alt{margin-left:6px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.16)}
+@media(pointer:coarse){#veil{cursor:auto}}
+@media(max-width:700px){.veilbox{height:64vh}.vctl button{padding:8px 11px;font-size:11px}}
+
+/* ================= SIGNAL ORB ================= */
+.signal-orb{display:block;max-width:100%;padding:0;background:none;border:none;aspect-ratio:1;border-radius:50%;outline-offset:2px}
+.signal-orb__surface{width:100%;height:100%;display:block;border-radius:inherit;transition:transform 300ms cubic-bezier(.2,.8,.2,1);
+  background:radial-gradient(closest-side,var(--so-high) 13%,var(--so-low) 84%,transparent 85%)}
+.signal-orb__surface[data-ready]{background:none}
+.t-orb{grid-column:span 2;grid-row:span 2;align-items:center;justify-content:space-between;text-align:center}
+.t-orb .signal-orb{width:min(168px,100%);filter:drop-shadow(0 0 34px color-mix(in srgb,var(--c1) 55%,transparent))}
+.t-orb .lab{align-self:flex-start}
+.t-orb .st{font:500 12px var(--mono);letter-spacing:.2em;color:#fff;text-transform:uppercase}
+@media(min-width:901px){.t-desc{grid-column:span 6}}
+/* ================= CLARITY PASS =================
+   Restraint rules taken from the reference analysis: one hero hue per view, one idea per card,
+   fewer simultaneous effects, light source always bottom-up. */
+#trail,#cring{display:none!important}
+#veil{cursor:crosshair}
+.chips{display:none}
+@media(max-width:899px){.hero{align-items:flex-start;padding-top:min(54vh,430px)}.hint{bottom:14px;font-size:10px;padding:9px 14px}}
+.marquee{opacity:.6}
+.hero:not(.live) .lens,.hero:not(.live) .ir{opacity:0}
+.lens,.ir{transition:opacity .5s}
+@media(min-width:900px){.hero h1{font-size:clamp(54px,7.4vw,116px)}}
+/* ===== Fallback band: shown only when the 3D scene can't load (e.g. file opened straight from disk) ===== */
+.fallband{display:none}
+body.no-webgl .hero{position:relative}
+body.no-webgl .fallband{display:block;position:absolute;right:max(4vw,24px);top:50%;transform:translateY(-46%);width:min(32vw,330px);z-index:2;animation:fbfloat 7s ease-in-out infinite;pointer-events:none}
+body.no-webgl .fallband svg{width:100%;height:auto;display:block;filter:drop-shadow(0 30px 50px rgba(0,0,0,.6))}
+.fbtag{display:block;text-align:center;margin-top:6px;font:500 10px var(--mono);letter-spacing:.18em;color:var(--mute)}
+@keyframes fbfloat{50%{transform:translateY(-49%) rotate(1.2deg)}}
+@media(max-width:899px){body.no-webgl .fallband{right:auto;left:50%;top:84px;transform:translateX(-50%);width:150px;animation:none}.fbtag{display:none}}
+</style>
+</head>
+<body>
+<div id="aura" aria-hidden="true"></div>
+<canvas id="stage" aria-hidden="true"></canvas>
+<canvas id="trail" aria-hidden="true"></canvas>
+<div id="cring" aria-hidden="true"></div>
+
+<header class="nav"><div class="bar">
+  <a class="logo" href="#top">NIR<b>O</b></a>
+  <a class="link" href="#light">The light</a>
+  <a class="link" href="#journey">Journey</a>
+  <a class="link" href="#evidence">Evidence</a>
+  <a class="link" href="#modes">Modes</a>
+  <svg class="prog" viewBox="0 0 36 36" aria-hidden="true"><circle class="t" cx="18" cy="18" r="15"/><circle class="v" cx="18" cy="18" r="15"/></svg>
+  <button class="snd" id="snd" aria-pressed="false" aria-label="Toggle heartbeat sound"><span></span><b>SOUND</b></button>
+  <a class="btn sm" href="#join">Reserve yours</a>
+</div></header>
+
+<main id="top">
+
+<!-- HERO -->
+<section class="hero" data-scene="hero">
+<div class="fallband" aria-hidden="true">
+  <svg viewBox="0 0 400 600" role="img" aria-label="Illustration of the NIRO band">
+    <defs>
+      <radialGradient id="fbGlow" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="var(--c1)" stop-opacity=".55"/><stop offset="1" stop-color="var(--c1)" stop-opacity="0"/></radialGradient>
+      <linearGradient id="fbStrap" x1="0" x2="1"><stop offset="0" stop-color="#0d0f16"/><stop offset=".35" stop-color="#2a2e40"/><stop offset=".6" stop-color="#151824"/><stop offset="1" stop-color="#0a0b11"/></linearGradient>
+      <linearGradient id="fbRim" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".7"/><stop offset=".4" stop-color="#fff" stop-opacity=".06"/><stop offset=".7" stop-color="#fff" stop-opacity=".06"/><stop offset="1" stop-color="var(--c1)"/></linearGradient>
+      <filter id="fbBlur" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="9"/></filter>
+    </defs>
+    <ellipse cx="200" cy="300" rx="210" ry="250" fill="url(#fbGlow)"/>
+    <path d="M140 0h120l-10 170H150z" fill="url(#fbStrap)"/>
+    <path d="M150 440h100l12 160H138z" fill="url(#fbStrap)"/>
+    <g stroke="rgba(255,255,255,.16)" stroke-width="2" stroke-dasharray="6 8" fill="none"><path d="M162 0l8 165M238 0l-8 165"/><path d="M164 445l-10 150M236 445l10 150"/></g>
+    <rect x="92" y="160" width="216" height="280" rx="58" fill="#0a0b10" stroke="url(#fbRim)" stroke-width="3"/>
+    <rect x="310" y="248" width="10" height="56" rx="5" fill="#1d2030"/>
+    <rect x="110" y="178" width="180" height="244" rx="44" fill="#04050a"/>
+    <circle cx="200" cy="300" r="64" fill="none" stroke="var(--c1)" stroke-width="12" opacity=".55" filter="url(#fbBlur)"/>
+    <circle cx="200" cy="300" r="64" fill="none" stroke="var(--core,#ffd9a0)" stroke-width="5"/>
+    <text x="200" y="312" text-anchor="middle" fill="#fff" font-family="Inter,system-ui,sans-serif" font-weight="200" font-size="46" letter-spacing="-2">142</text>
+    <text x="200" y="352" text-anchor="middle" fill="rgba(255,255,255,.55)" font-family="JetBrains Mono,monospace" font-size="11" letter-spacing="3">ENDURE</text>
+    <text x="200" y="208" text-anchor="middle" fill="rgba(255,255,255,.4)" font-family="JetBrains Mono,monospace" font-size="10" letter-spacing="4">NIRO</text>
+  </svg>
+  <span class="fbtag">ILLUSTRATION</span>
+</div>
+  <div class="wrap">
+    <span class="eyebrow"><i></i>Pre-launch · first 1,000 reserved</span>
+    <h1 id="headline"><span>Invisible light.</span><span class="l2">Visible edge.</span></h1>
+    <p class="sub">A near-infrared band designed to help you hold your pace when it counts. Worn on the wrist. Felt at the finish.</p>
+    <div class="cta"><a class="btn" href="#join">Reserve yours →</a><a class="btn ghost" href="#light">See how it works</a></div>
+    <div class="chips"><span class="chip">NEAR-INFRARED</span><span class="chip">ENDURE · SPRINT · RECOVER</span><span class="chip">WRIST-WORN</span></div>
+  </div>
+  <div class="ir" aria-hidden="true"><svg id="irSvg" viewBox="0 0 1000 600" preserveAspectRatio="none"></svg>
+    <b style="left:7%;top:20%">BEYOND RED</b><b style="right:9%;top:62%">INVISIBLE TO THE EYE</b><b style="left:34%;bottom:14%">NEAR-INFRARED</b><b style="left:46%;top:12%">&#9702; &#9702; &#9702;</b></div>
+  <div class="lens" aria-hidden="true"></div>
+  <div class="hint"><i></i>DRAG TO SPIN THE BAND · TAP TO PULSE</div>
+  <div class="scrollcue">SCROLL</div>
+</section>
+
+<!-- WALL -->
+<section class="wall" data-scene="wall">
+  <div class="wrap">
+    <div class="lines">
+    <span class="line">Mile <em>22.</em></span>
+    <span class="line">Rep <em>40.</em></span>
+    <span class="line">Round <em>7.</em></span>
+    </div>
+    <p class="ask reveal">You did the work. The plan was perfect. <span>So why does it fade right when it matters?</span></p>
+    <div class="pains">
+      <div class="glass reveal"><span class="n">01</span><h3>The plateau</h3><p>Same sessions. Same numbers. Months of nothing.</p></div>
+      <div class="glass reveal"><span class="n">02</span><h3>The last 20%</h3><p>The legs are there until they suddenly aren't.</p></div>
+      <div class="glass reveal"><span class="n">03</span><h3>Slow recovery</h3><p>Tomorrow's session is already paying for today's.</p></div>
+      <div class="glass reveal"><span class="n">04</span><h3>Data, no edge</h3><p>Charts for everything. A lever for nothing.</p></div>
+    </div>
+  </div>
+</section>
+
+<div class="marquee" aria-hidden="true"><div class="track"><span>Endure</span><span class="f">Sprint</span><span>Recover</span><span class="f">Endure</span><span>Sprint</span><span class="f">Recover</span><span>Endure</span><span class="f">Sprint</span><span>Recover</span><span class="f">Endure</span><span>Sprint</span><span class="f">Recover</span></div></div>
+
+<!-- LIGHT -->
+<section id="light" data-scene="light" data-late>
+  <div class="wrap">
+    <div class="beat">
+      <div class="glass reveal">
+        <span class="eyebrow">01 · The light</span>
+        <h2>A wavelength <em>you can't see.</em></h2>
+        <p>Near-infrared light sits just past the red end of what the eye detects. It passes through skin to the tissue beneath, and that's where our band is aimed.</p>
+        <p class="note">ILLUSTRATIVE VISUALIZATION</p>
+      </div>
+    </div>
+    <div class="beat right">
+      <div class="glass reveal">
+        <span class="eyebrow">02 · The mechanism, studied</span>
+        <h2>Built around <em>oxygen.</em></h2>
+        <p>Research suggests light in this range may influence how cells use oxygen and produce energy. Early studies in sport are small and mixed, so we're not asking you to take our word for it.</p>
+        <p>NIRO is designed to support oxygen use in working tissue, and we're running the trial to find out how much.</p>
+        <p class="note">SEE EVIDENCE BELOW</p>
+      </div>
+    </div>
+    <div class="beat">
+      <div class="glass reveal">
+        <span class="eyebrow">03 · Your turn</span>
+        <h2>Switch the <em>light on.</em></h2>
+        <p>Press and hold. Watch the beam reach the cells in its path.</p>
+        <button class="holdbtn" id="hold" aria-label="Press and hold to switch the light on"><svg viewBox="0 0 120 120"><circle class="bg" cx="60" cy="60" r="52"/><circle class="arc" id="holdArc" cx="60" cy="60" r="52"/></svg><span>HOLD</span></button>
+        <p class="note" id="holdNote">ILLUSTRATIVE · HOLD FOR 1.5 SECONDS</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- JOURNEY -->
+<section id="journey" class="journey" data-scene="journey" data-pin>
+  <div class="jpin">
+    <div class="wrap">
+      <div class="jstage">
+        <div class="jtag"><i></i>ILLUSTRATIVE VISUALIZATION · ONE CELL, WRIST TO MUSCLE</div>
+        <div class="glass jcard on" data-i="0"><span class="eyebrow">01 · The wrist</span><h2>Start where the <em>light lands.</em></h2>
+          <p>A red blood cell carries oxygen through the vessels just beneath your skin. This is the tissue the band's near-infrared light reaches.</p></div>
+        <div class="glass jcard" data-i="1"><span class="eyebrow">02 · The beam</span><h2>Meet the <em>light.</em></h2>
+          <p>Research suggests light in this range may influence how cells use oxygen and energy. Evidence in athletes is early, and that's exactly what our trial is for.</p></div>
+        <div class="glass jcard" data-i="2"><span class="eyebrow">03 · The loop</span><h2>Around <em>the body.</em></h2>
+          <p>Circulation carries the cell on a long lap, through the heart and out toward working muscle. A full lap takes about a minute at rest, and less when you move.</p></div>
+        <div class="glass jcard" data-i="3"><span class="eyebrow">04 · The muscle</span><h2>Where <em>it counts.</em></h2>
+          <p>Here oxygen is handed to muscle, which uses it to make the energy endurance runs on. Our goal is to help that handoff go further. Illustrative only: we'll publish what we find.</p></div>
+      </div>
+    </div>
+    <div class="jmeter" aria-hidden="true"><span id="jbar"></span></div>
+    <div class="jstep" role="tablist" aria-label="Journey chapters">
+      <button class="on" data-i="0" role="tab"><b>Wrist</b><i></i></button>
+      <button data-i="1" role="tab"><b>Beam</b><i></i></button>
+      <button data-i="2" role="tab"><b>Loop</b><i></i></button>
+      <button data-i="3" role="tab"><b>Muscle</b><i></i></button>
+    </div>
+  </div>
+</section>
+
+<!-- INFRARED VISION (DitherVeil) -->
+<section class="sec veil" id="vision" data-scene="quiet">
+  <div class="wrap">
+    <div class="head reveal">
+      <span class="eyebrow">Infrared vision</span>
+      <h2>Move to <em>see it.</em></h2>
+      <p>Near-infrared can't be seen, so we drew it. Sweep across the runner to bring the circulation into full colour. Click to send a ripple.</p>
+    </div>
+    <div class="veilbox reveal">
+      <div id="veil"></div>
+      <span class="vtag">ILLUSTRATIVE RENDER</span>
+      <div class="vctl" role="group" aria-label="Dither style">
+        <button class="on" data-pattern="floyd">Floyd</button>
+        <button data-pattern="atkinson">Atkinson</button>
+        <button data-pattern="bayer">Bayer</button>
+        <button data-pattern="noise">Noise</button>
+        <button data-pattern="lines">Lines</button>
+        <button data-palette="rgb" class="alt" aria-pressed="false">RGB</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ANATOMY -->
+<section class="anat" id="anatomy" data-scene="anatomy">
+  <div class="wrap">
+    <div class="list">
+      <div class="glass item reveal" data-part="emit" tabindex="0"><b>01</b><div><h3>Emitter array</h3><p>Near-infrared LEDs, invisible and cool to the touch, arranged to cover the tissue under the pod.</p></div></div>
+      <div class="glass item reveal" data-part="sensor" tabindex="0"><b>02</b><div><h3>Sensor plate</h3><p>Reads your pulse and effort so the band knows which mode you're in.</p></div></div>
+      <div class="glass item reveal" data-part="pod" tabindex="0"><b>03</b><div><h3>Glass-lit pod</h3><p>One ring of light. Tells you the mode and battery at a glance. Nothing else to read mid-effort.</p></div></div>
+      <div class="glass item reveal" data-part="strap" tabindex="0"><b>04</b><div><h3>Skin-soft strap</h3><p>Built to stay put through a 10K, a Hyrox or a sweaty spin class.</p></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- EVIDENCE -->
+<section class="sec" id="evidence" data-scene="quiet">
+  <div class="wrap">
+    <div class="head reveal">
+      <span class="eyebrow">03 · Evidence</span>
+      <h2>Show us <em>the data.</em></h2>
+      <p>This is a category full of big promises. Here's where we actually stand.</p>
+    </div>
+    <div class="ev">
+      <div class="glass reveal"><div class="tag">What research says</div><h3>Promising, early</h3>
+        <ul><li>Light in this range is studied for effects on cellular energy use</li><li>Sport studies are small, short-term and mixed</li><li>Oxygen-in-blood findings so far come from lab samples, not athletes</li></ul></div>
+      <div class="glass reveal"><div class="tag">What we don't claim</div><h3>No miracles</h3>
+        <ul><li>No "superhuman" promises</li><li>Not a medical device; no disease claims</li><li>Results vary between people</li></ul></div>
+      <div class="glass reveal"><div class="tag">Our trial</div><h3>Results published here</h3>
+        <ul><li>Protocol: in design (placeholder)</li><li>Participants: endurance athletes</li><li>We publish the outcome, good or bad</li></ul></div>
+    </div>
+  </div>
+</section>
+
+<!-- MODES -->
+<section class="sec" id="modes" data-scene="quiet">
+  <div class="wrap">
+    <div class="head reveal">
+      <span class="eyebrow">04 · Three modes</span>
+      <h2>One band. <em>Three states.</em></h2>
+      <p>Pick the mode. The whole interface follows.</p>
+    </div>
+    <div class="tabs reveal" role="tablist">
+      <button class="on" data-mode="endure" role="tab">Endure</button>
+      <button data-mode="sprint" role="tab">Sprint</button>
+      <button data-mode="recover" role="tab">Recover</button>
+    </div>
+    <div class="bento reveal">
+      <div class="glass t-ring"><span class="demo">DEMO</span>
+        <div class="ring"><svg viewBox="0 0 120 120"><defs><linearGradient id="rg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="var(--c1)"/><stop offset="1" stop-color="var(--c2)"/></linearGradient></defs>
+          <circle cx="60" cy="60" r="50" fill="none" stroke="rgba(255,255,255,.1)" stroke-width="9"/>
+          <circle id="ringArc" cx="60" cy="60" r="50" fill="none" stroke="url(#rg)" stroke-width="9" stroke-linecap="round" stroke-dasharray="314.16" stroke-dashoffset="60"/></svg>
+          <div class="val"><b id="ringVal">82</b><span>% READY</span></div></div>
+      </div>
+      <div class="glass t-big"><span class="demo">DEMO</span><span class="lab" id="bigLab">Heart rate</span>
+        <div class="numeral"><span id="bigVal">142</span><small>bpm</small></div></div>
+      <div class="glass t-orb"><span class="demo">DEMO</span><span class="lab">Signal</span>
+        <div class="signal-orb" role="img" aria-label="Signal orb that follows the selected mode"><canvas id="orbCanvas" class="signal-orb__surface" aria-hidden="true"></canvas></div>
+        <span class="st" id="orbState">Listening</span></div>
+      <div class="glass t-wave"><span class="lab">Pulse</span>
+        <svg class="wave" viewBox="0 0 300 60" preserveAspectRatio="none"><path id="wavePath" d=""/></svg></div>
+      <div class="glass t-seg"><span class="lab" id="segLab">Effort</span><div class="segs" id="segs"></div></div>
+      <div class="glass t-time"><span class="lab">Session</span><div class="time" id="timeVal">3:42:10</div></div>
+      <div class="glass t-desc"><p id="modeDesc">Endure holds a steady, sustainable output for long efforts. Built for the miles where pacing wins.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- PEOPLE -->
+<section class="sec" data-scene="quiet">
+  <div class="wrap">
+    <div class="head reveal">
+      <span class="eyebrow">05 · Who it's for</span>
+      <h2>For people who <em>don't fade.</em></h2>
+    </div>
+    <div class="people">
+      <div class="glass reveal"><span class="role">The hybrid athlete</span><h3>Trains twice a day. Races on weekends.</h3>
+        <div class="row"><span>Hates</span><div>Plateaus and last-quarter fade</div></div><div class="row"><span>Wants</span><div>A finish stronger than the start</div></div></div>
+      <div class="glass reveal"><span class="role">The masters competitor</span><h3>Competing with the person they were at 28.</h3>
+        <div class="row"><span>Hates</span><div>Slower recovery, wasted sessions</div></div><div class="row"><span>Wants</span><div>To keep up with the kids</div></div></div>
+      <div class="glass reveal"><span class="role">The last-mile operator</span><h3>Performance is only measured at the hard part.</h3>
+        <div class="row"><span>Hates</span><div>Cliffs under load</div></div><div class="row"><span>Wants</span><div>Gear they can rely on</div></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA -->
+<section class="cta-sec" id="join" data-scene="cta">
+  <div class="knock"><h2>Go further.</h2></div>
+  <div class="signup reveal">
+    <p>The first 1,000 bands are reserved for the people who sign up first. No payment today.</p>
+    <form class="form" id="form"><input type="email" required placeholder="you@email.com" aria-label="Email address"><button class="btn" type="submit">Reserve yours</button></form>
+    <div class="msg" id="msg"></div>
+  </div>
+  <p class="fine">Prototype page. Product name, specifications, figures, studies and quotes are placeholders. NIRO is a wellness product concept, not a medical device, and is not intended to diagnose, treat, cure or prevent any disease. Results vary. Demo values are illustrative only.</p>
+</section>
+</main>
+<footer>NIRO · INVISIBLE LIGHT. VISIBLE EDGE.</footer>
+
+<script type="module">
+/* ============ INTERACTION LAYER (no WebGL needed) ============ */
+const FX = window.FX = {boost:0,burst:0,pulse:0,hl:null,dragRot:0,dragX:0,ndc:{x:-9,y:-9}};
+const rm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const fine = matchMedia('(pointer:fine)').matches;
+const root = document.documentElement;
+const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
+const ptr = {x:innerWidth*.6,y:innerHeight*.4,t:0,moved:false};
+let c1hex = '#ff4d1a';
+addEventListener('modechange',e=>{ c1hex = e.detail.c1; });
+
+/* ---- pointer bookkeeping: NDC for 3D cell physics, cursor ring, ember trail ---- */
+const ringEl = document.getElementById('cring');
+const tc = document.getElementById('trail'), tg = tc.getContext('2d');
+let parts = [], cx=-100, cy=-100;
+function sizeTrail(){ tc.width=innerWidth; tc.height=innerHeight; }
+sizeTrail(); addEventListener('resize',sizeTrail);
+const rgb = h => [parseInt(h.slice(1,3),16),parseInt(h.slice(3,5),16),parseInt(h.slice(5,7),16)];
+let lastEmit = {x:0,y:0};
+addEventListener('pointermove',e=>{
+  ptr.x=e.clientX; ptr.y=e.clientY; ptr.t=performance.now(); ptr.moved=true;
+  FX.ndc.x = e.clientX/innerWidth*2-1; FX.ndc.y = -(e.clientY/innerHeight*2-1);
+  if(e.pointerType==='mouse'&&!rm){
+    const dx=e.clientX-lastEmit.x, dy=e.clientY-lastEmit.y, d=Math.hypot(dx,dy);
+    if(d>6){ lastEmit={x:e.clientX,y:e.clientY};
+      for(let i=0;i<2;i++) parts.push({x:e.clientX,y:e.clientY,vx:(Math.random()-.5)*50-dx*.5,vy:(Math.random()-.5)*50-dy*.5-12,l:1,s:1.5+Math.random()*3}); }
+    ringEl.classList.toggle('big',!!e.target.closest?.('a,button,input,.item,.holdbtn,.tabs'));
+  }
+});
+addEventListener('pointerup',e=>{ if(e.pointerType==='touch'){FX.ndc.x=-9;} ringEl.classList.remove('down'); });
+addEventListener('pointerdown',()=>ringEl.classList.add('down'));
+
+/* ---- infrared lens in hero ---- */
+const hero = document.querySelector('.hero');
+const irSvg = document.getElementById('irSvg');
+(function veins(){
+  let s=7; const rnd=()=>{s=(s*16807)%2147483647;return s/2147483647;};
+  let d='';
+  function branch(x,y,a,len,depth){
+    if(depth<=0||len<6) return;
+    const x2=x+Math.cos(a)*len, y2=y+Math.sin(a)*len;
+    const mx=(x+x2)/2+(rnd()-.5)*len*.35, my=(y+y2)/2+(rnd()-.5)*len*.35;
+    d+=`M${x.toFixed(1)} ${y.toFixed(1)} Q${mx.toFixed(1)} ${my.toFixed(1)} ${x2.toFixed(1)} ${y2.toFixed(1)} `;
+    branch(x2,y2,a+(.35+rnd()*.35),len*.74,depth-1);
+    branch(x2,y2,a-(.35+rnd()*.35),len*.74,depth-1);
+    if(rnd()>.55) branch(x2,y2,a+(rnd()-.5)*.3,len*.8,depth-1);
+  }
+  for(let i=0;i<6;i++) branch(1000*rnd(),i%2?620:-20,(i%2?-1:1)*Math.PI/2+(rnd()-.5)*.9,130+rnd()*70,5);
+  const p=document.createElementNS('http://www.w3.org/2000/svg','path');
+  p.setAttribute('d',d); p.setAttribute('stroke-width','1'); p.setAttribute('opacity','.6'); irSvg.appendChild(p);
+})();
+let lcx=ptr.x, lcy=ptr.y;
+const lensT = performance.now();
+/* ---- drag to spin the band ---- */
+let dragging=false, lastX=0, lastY=0, dragVel=0, sx=0, sy=0;
+addEventListener('pointerdown',e=>{
+  if(e.button>0) return;
+  if(!e.target.closest('.hero,#light,.anat')||e.target.closest('a,button,input,.glass,form')) return;
+  dragging=true; lastX=e.clientX; lastY=e.clientY; sx=e.clientX; sy=e.clientY; document.body.classList.add('dragging');
+});
+addEventListener('pointermove',e=>{
+  if(!dragging) return;
+  const dx=e.clientX-lastX, dy=e.clientY-lastY; lastX=e.clientX; lastY=e.clientY;
+  FX.dragRot += dx*.012; dragVel = dx*.012; FX.dragX = clamp(FX.dragX+dy*.006,-.7,.7);
+});
+const endDrag=e=>{ if(dragging&&e&&e.clientX!==undefined&&Math.hypot(e.clientX-sx,e.clientY-sy)<6) FX.burst=1; dragging=false; document.body.classList.remove('dragging'); };
+addEventListener('pointerup',endDrag); addEventListener('pointercancel',endDrag);
+
+/* ---- tilt + glare on every glass card ---- */
+document.querySelectorAll('.glass').forEach(el=>{
+  const g=document.createElement('div'); g.className='glare'; el.appendChild(g);
+  if(rm) return;
+  el.addEventListener('pointermove',e=>{
+    if(e.pointerType==='touch') return;
+    const r=el.getBoundingClientRect(), px=(e.clientX-r.left)/r.width, py=(e.clientY-r.top)/r.height;
+    el.style.setProperty('--rx',((.5-py)*7).toFixed(2)+'deg'); el.style.setProperty('--ry',((px-.5)*9).toFixed(2)+'deg');
+    el.style.setProperty('--gx',(px*100)+'%'); el.style.setProperty('--gy',(py*100)+'%');
+  });
+  el.addEventListener('pointerleave',()=>{ el.style.setProperty('--rx','0deg'); el.style.setProperty('--ry','0deg'); });
+});
+new MutationObserver(ms=>ms.forEach(m=>{ const t=m.target; if(t.classList.contains('in')&&t.classList.contains('glass')&&!t._l){t._l=1;setTimeout(()=>t.classList.add('live'),1000);} }))
+  .observe(document.body,{subtree:true,attributes:true,attributeFilter:['class']});
+
+/* ---- magnetic buttons ---- */
+const mags=[...document.querySelectorAll('.btn')];
+if(!rm) addEventListener('pointermove',e=>{
+  for(const b of mags){
+    const r=b.getBoundingClientRect(), cx0=r.left+r.width/2, cy0=r.top+r.height/2, dx=e.clientX-cx0, dy=e.clientY-cy0, d=Math.hypot(dx,dy);
+    if(d<110){ b.style.setProperty('--tx',(dx*.22).toFixed(1)+'px'); b.style.setProperty('--ty',(dy*.3).toFixed(1)+'px'); }
+    else { b.style.setProperty('--tx','0px'); b.style.setProperty('--ty','0px'); }
+  }
+});
+
+/* ---- kinetic marquee: speed + skew follow scroll velocity ---- */
+const track=document.querySelector('.marquee .track');
+let sY=scrollY, vel=0, mq=0;
+
+/* ---- scroll progress ring ---- */
+const progV=document.querySelector('.prog .v');
+
+/* ---- hold to emit ---- */
+const holdBtn=document.getElementById('hold'), arc=document.getElementById('holdArc'), note=document.getElementById('holdNote');
+let held=false, charge=0, fired=false;
+const hold=v=>{ held=v; };
+holdBtn.addEventListener('pointerdown',e=>{ e.preventDefault(); hold(true); });
+addEventListener('pointerup',()=>hold(false)); addEventListener('pointercancel',()=>hold(false));
+holdBtn.addEventListener('keydown',e=>{ if(e.key===' '||e.key==='Enter'){ e.preventDefault(); hold(true);} });
+holdBtn.addEventListener('keyup',e=>{ if(e.key===' '||e.key==='Enter') hold(false); });
+
+/* ---- heartbeat: visual pulse always, sound + haptics on opt-in ---- */
+let snd=false, ac=null, modeBpm=142, inModes=false;
+addEventListener('modechange',e=>{ modeBpm=e.detail.big; });
+new IntersectionObserver(es=>es.forEach(e=>inModes=e.isIntersecting),{threshold:.25}).observe(document.getElementById('modes'));
+const sndBtn=document.getElementById('snd');
+sndBtn.addEventListener('click',()=>{
+  snd=!snd; sndBtn.setAttribute('aria-pressed',snd);
+  if(snd&&!ac){ ac=new (window.AudioContext||window.webkitAudioContext)(); }
+  if(snd&&ac.state==='suspended') ac.resume();
+});
+function thump(t,f,g){
+  const o=ac.createOscillator(), gn=ac.createGain(); o.type='sine';
+  o.frequency.setValueAtTime(f,t); o.frequency.exponentialRampToValueAtTime(f*.45,t+.12);
+  gn.gain.setValueAtTime(0,t); gn.gain.linearRampToValueAtTime(g,t+.012); gn.gain.exponentialRampToValueAtTime(.001,t+.2);
+  o.connect(gn); gn.connect(ac.destination); o.start(t); o.stop(t+.22);
+}
+function beat(){
+  FX.pulse = snd?1:.3;
+  sndBtn.classList.remove('thump'); void sndBtn.offsetWidth; sndBtn.classList.add('thump');
+  if(snd&&ac){ const t=ac.currentTime; thump(t,72,.8); thump(t+.14,56,.5); if(navigator.vibrate&&navigator.userActivation&&navigator.userActivation.hasBeenActive&&matchMedia('(pointer:coarse)').matches) navigator.vibrate([16,70,10]); }
+  const bpm = FX.boost>.3?120:(inModes?modeBpm:60);
+  setTimeout(beat,60000/bpm);
+}
+beat();
+
+/* ---- mode switch ripple ---- */
+document.querySelectorAll('.tabs button').forEach(b=>b.addEventListener('click',()=>{
+  const r=b.getBoundingClientRect(), d=document.createElement('div'); d.className='ripple';
+  d.style.left=(r.left+r.width/2)+'px'; d.style.top=(r.top+r.height/2)+'px'; document.body.appendChild(d); setTimeout(()=>d.remove(),950);
+  FX.pulse=1;
+}));
+
+/* ---- anatomy: hover a part to light it up in 3D ---- */
+document.querySelectorAll('.item[data-part]').forEach(it=>{
+  it.addEventListener('pointerenter',()=>FX.hl=it.dataset.part);
+  it.addEventListener('pointerleave',()=>FX.hl=null);
+  it.addEventListener('focusin',()=>FX.hl=it.dataset.part);
+});
+
+/* ---- cell journey chapters ---- */
+const jsec=document.getElementById('journey'), jcards=[...document.querySelectorAll('.jcard')], jsteps=[...document.querySelectorAll('.jstep button')], jbar=document.getElementById('jbar');
+let lastCi=-1;
+jsteps.forEach(b=>b.addEventListener('click',()=>{ const i=+b.dataset.i; scrollTo({top:jsec.offsetTop+(i+.5)/4*(jsec.offsetHeight-innerHeight),behavior:'smooth'}); }));
+function journeyUI(){
+  const jp=clamp((scrollY-jsec.offsetTop)/Math.max(1,jsec.offsetHeight-innerHeight),0,1), ci=Math.min(3,Math.floor(jp*4));
+  jbar.style.height=(jp*100)+'%';
+  if(ci!==lastCi){ lastCi=ci; jcards.forEach((c,i)=>c.classList.toggle('on',i===ci)); jsteps.forEach((b,i)=>{ b.classList.toggle('on',i===ci); b.classList.toggle('done',i<ci); }); FX.pulse=Math.max(FX.pulse,.8); }
+}
+
+/* ---- master loop ---- */
+let prev=performance.now();
+function loop(now){
+  const dt=Math.min((now-prev)/1000,.05); prev=now;
+  // cursor ring
+  if(fine){ cx+=(ptr.x-cx)*.22; cy+=(ptr.y-cy)*.22; ringEl.style.transform=`translate3d(${cx}px,${cy}px,0) translate(-50%,-50%)`; }
+  // ember trail
+  tg.clearRect(0,0,tc.width,tc.height);
+  if(parts.length){
+    tg.globalCompositeOperation='lighter'; const [r,g,b]=rgb(c1hex);
+    for(let i=parts.length-1;i>=0;i--){
+      const p=parts[i]; p.l-=dt*1.5; if(p.l<=0){parts.splice(i,1);continue;}
+      p.x+=p.vx*dt; p.y+=p.vy*dt; p.vy-=10*dt;
+      const gr=tg.createRadialGradient(p.x,p.y,0,p.x,p.y,p.s*4*p.l+1);
+      gr.addColorStop(0,`rgba(255,${180+r*0|0},140,${p.l*.9})`); gr.addColorStop(.4,`rgba(${r},${g},${b},${p.l*.5})`); gr.addColorStop(1,`rgba(${r},${g},${b},0)`);
+      tg.fillStyle=gr; tg.beginPath(); tg.arc(p.x,p.y,p.s*4*p.l+1,0,6.283); tg.fill();
+    }
+  }
+  // lens: follow pointer, wander when idle (and on touch)
+  const hr=hero.getBoundingClientRect(); let tx,ty;
+  const idle = now-ptr.t>2500 || !ptr.moved;
+  if(idle){ const t=now/1000; tx=hr.width*(.62+Math.sin(t*.5)*.22); ty=hr.height*(.42+Math.sin(t*.73+1)*.22); }
+  else { tx=ptr.x-hr.left; ty=ptr.y-hr.top; }
+  lcx+=(tx-lcx)*(idle?.05:.16); lcy+=(ty-lcy)*(idle?.05:.16);
+  hero.style.setProperty('--lx',lcx.toFixed(1)+'px'); hero.style.setProperty('--ly',lcy.toFixed(1)+'px');
+  // drag inertia + spring back
+  if(!dragging){ FX.dragRot+=dragVel; dragVel*=Math.pow(.04,dt); FX.dragX*=Math.pow(.15,dt); }
+  // marquee
+  const dy=scrollY-sY; sY=scrollY; vel+=(dy-vel)*.12;
+  if(track&&!rm){ mq+=dt*40+dy*.7; const half=track.scrollWidth/2; track.style.transform=`translateX(${-(mq%half)}px) skewX(${clamp(-vel*.35,-14,14)}deg)`; }
+  journeyUI();
+  // scroll progress
+  progV.style.strokeDashoffset=94.25*(1-clamp(scrollY/(document.documentElement.scrollHeight-innerHeight),0,1));
+  // hold to emit
+  charge=clamp(charge+(held?dt/1.5:-dt/.9),0,1);
+  FX.boost=charge*charge*(3-2*charge);
+  arc.style.strokeDashoffset=326.7*(1-charge); holdBtn.style.setProperty('--ch',charge.toFixed(3));
+  holdBtn.classList.toggle('on',charge>.05);
+  if(charge>=1&&!fired){ fired=true; FX.burst=1; FX.pulse=1; note.textContent='LIGHT ON · CELLS ILLUMINATED (ILLUSTRATIVE)'; if(navigator.vibrate&&navigator.userActivation&&navigator.userActivation.hasBeenActive) navigator.vibrate([30,40,60]); }
+  if(charge<.3&&fired){ fired=false; note.textContent='ILLUSTRATIVE · HOLD FOR 1.5 SECONDS'; }
+  requestAnimationFrame(loop);
+}
+requestAnimationFrame(loop);
+</script>
+<script type="module">
+/* ---------- UI (runs even if WebGL fails) ---------- */
+const root = document.documentElement;
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const modes = {
+  endure:{c1:'#ff4d1a',c2:'#ff2e63',ring:82,big:142,lab:'Heart rate',seg:15,segLab:'Effort · steady',time:'3:42:10',bpm:1.2,
+    desc:'Endure holds a steady, sustainable output for long efforts. Built for the miles where pacing wins.'},
+  sprint:{c1:'#ff2e9a',c2:'#8a3dff',ring:94,big:176,lab:'Heart rate',seg:19,segLab:'Effort · max',time:'0:00:42',bpm:2.6,
+    desc:'Sprint primes you for short, explosive efforts. Repeatable power, round after round.'},
+  recover:{c1:'#4d7cff',c2:'#b04dff',ring:58,big:96,lab:'Heart rate',seg:9,segLab:'Effort · low',time:'0:20:00',bpm:.55,
+    desc:'Recover winds the effort down between sessions, so tomorrow starts from a better place.'}
+};
+let mode = 'endure', waveSpeed = modes.endure.bpm;
+const segs = document.getElementById('segs');
+for(let i=0;i<20;i++) segs.appendChild(document.createElement('i'));
+function setMode(k){
+  mode = k; const m = modes[k];
+  root.style.setProperty('--c1',m.c1); root.style.setProperty('--c2',m.c2);
+  document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.mode===k));
+  document.getElementById('ringArc').style.strokeDashoffset = 314.16*(1-m.ring/100);
+  document.getElementById('ringVal').textContent = m.ring;
+  document.getElementById('bigVal').textContent = m.big;
+  document.getElementById('segLab').textContent = m.segLab;
+  document.getElementById('timeVal').textContent = m.time;
+  document.getElementById('modeDesc').textContent = m.desc;
+  [...segs.children].forEach((s,i)=>s.classList.toggle('on',i<m.seg));
+  waveSpeed = m.bpm;
+  window.dispatchEvent(new CustomEvent('modechange',{detail:m}));
+}
+document.querySelectorAll('.tabs button').forEach(b=>b.addEventListener('click',()=>setMode(b.dataset.mode)));
+setMode('endure');
+
+// waveform
+const wp = document.getElementById('wavePath'); let wt = 0;
+function wave(){
+  wt += .03*waveSpeed; let d='';
+  for(let x=0;x<=300;x+=3){
+    const ph = (x/300)*6 + wt*3, f = ph%1;
+    const beat = Math.exp(-Math.pow((f-.3)*14,2))*26 - Math.exp(-Math.pow((f-.38)*18,2))*8;
+    const y = 36 - beat - Math.sin(ph*6.28)*2;
+    d += (x?'L':'M')+x+' '+y.toFixed(1)+' ';
+  }
+  wp.setAttribute('d',d); if(!reduce) requestAnimationFrame(wave);
+}
+wave();
+
+// reveals + wall wipe
+const io = new IntersectionObserver(es=>es.forEach(e=>{ if(e.isIntersecting){e.target.classList.add('in');e.target.querySelectorAll('.line').forEach(l=>l.classList.add('in'));io.unobserve(e.target);} }),{threshold:.2});
+document.querySelectorAll('.reveal,.wall .lines').forEach(el=>io.observe(el));
+
+// headline light follows pointer
+const mouse = {x:0,y:0};
+addEventListener('pointermove',e=>{
+  mouse.x = e.clientX/innerWidth*2-1; mouse.y = e.clientY/innerHeight*2-1;
+  const h = document.getElementById('headline').getBoundingClientRect();
+  root.style.setProperty('--mx',((e.clientX-h.left)/h.width*100)+'%');
+  root.style.setProperty('--my',((e.clientY-h.top)/h.height*100)+'%');
+});
+
+// form (front-end only)
+document.getElementById('form').addEventListener('submit',e=>{
+  e.preventDefault();
+  document.getElementById('msg').textContent = "You're on the list. (Prototype: nothing was sent or stored.)";
+  e.target.reset();
+});
+
+/* ---------- 3D stage ---------- */
+let THREE, RoundedBoxGeometry;
+try{
+  THREE = await import('three');
+  ({RoundedBoxGeometry} = await import('three/addons/geometries/RoundedBoxGeometry.js'));
+}catch(err){ console.warn('3D unavailable',err); document.body.classList.add('no-webgl'); }
+
+if(THREE){
+const canvas = document.getElementById('stage');
+let renderer;
+try{ renderer = new THREE.WebGLRenderer({canvas,antialias:true,alpha:true,powerPreference:'high-performance'}); }
+catch(e){ document.body.classList.add('no-webgl'); }
+if(renderer){
+const mobile = matchMedia('(max-width:700px)').matches;
+renderer.setPixelRatio(Math.min(devicePixelRatio,mobile?1.5:2));
+renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.15;
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(36,1,.1,80);
+const accent = new THREE.Color(modes.endure.c1), accent2 = new THREE.Color(modes.endure.c2);
+let accentT = new THREE.Color(modes.endure.c1), accent2T = new THREE.Color(modes.endure.c2);
+addEventListener('modechange',e=>{ accentT.set(e.detail.c1); accent2T.set(e.detail.c2); });
+
+// lights
+scene.add(new THREE.AmbientLight(0x8890b0,.6));
+const key = new THREE.PointLight(0xffffff,120,30); key.position.set(-3,4,6); scene.add(key);
+const rimA = new THREE.PointLight(0xff4d1a,120,30); rimA.position.set(4,-1,-2); scene.add(rimA);
+const rimB = new THREE.PointLight(0x4d7cff,35,30); rimB.position.set(-5,2,-3); scene.add(rimB);
+const fill = new THREE.PointLight(0xffe6d8,45,30); fill.position.set(2,.5,7); scene.add(fill);
+
+// glow sprite texture
+function glowTex(){
+  const c=document.createElement('canvas'); c.width=c.height=128; const g=c.getContext('2d');
+  const gr=g.createRadialGradient(64,64,0,64,64,64);
+  gr.addColorStop(0,'rgba(255,255,255,1)'); gr.addColorStop(.25,'rgba(255,255,255,.45)'); gr.addColorStop(1,'rgba(255,255,255,0)');
+  g.fillStyle=gr; g.fillRect(0,0,128,128); return new THREE.CanvasTexture(c);
+}
+const gtex = glowTex();
+
+/* band */
+const band = new THREE.Group(); scene.add(band);
+const strapMat = new THREE.MeshPhysicalMaterial({color:0x1d2030,roughness:.45,metalness:.4,clearcoat:.8,clearcoatRoughness:.35});
+const strap = new THREE.Mesh(new THREE.TorusGeometry(1.25,.1,48,160),strapMat); strap.scale.z = 2.8; band.add(strap);
+const podMat = new THREE.MeshPhysicalMaterial({color:0x0a0b10,roughness:.18,metalness:.6,clearcoat:1,clearcoatRoughness:.1});
+const pod = new THREE.Mesh(new RoundedBoxGeometry(1.05,.26,.82,6,.12),podMat); pod.position.y = 1.38; band.add(pod);
+const ringMat = new THREE.MeshStandardMaterial({color:0x000000,emissive:accent.clone(),emissiveIntensity:2.2});
+const ringL = new THREE.Mesh(new THREE.TorusGeometry(.27,.022,16,64),ringMat); ringL.rotation.x = Math.PI/2; ringL.position.y = 1.52; band.add(ringL);
+const plate = new THREE.Group(); plate.position.y = 1.2; band.add(plate);
+const plateMat = new THREE.MeshStandardMaterial({color:0x15171f,roughness:.4,metalness:.7});
+const plateBase = new THREE.Mesh(new THREE.CylinderGeometry(.42,.42,.05,48),plateMat); plate.add(plateBase);
+const ledMat = new THREE.MeshStandardMaterial({color:0x000000,emissive:accent.clone(),emissiveIntensity:3});
+for(let i=0;i<6;i++){ const a=i/6*Math.PI*2; const l=new THREE.Mesh(new THREE.SphereGeometry(.045,12,12),ledMat); l.position.set(Math.cos(a)*.27,-.04,Math.sin(a)*.27); plate.add(l); }
+const sensorMat = new THREE.MeshStandardMaterial({color:0x222530,roughness:.2,metalness:.8});
+const sensor = new THREE.Mesh(new THREE.CylinderGeometry(.11,.11,.06,24),sensorMat); sensor.position.y=-.02; plate.add(sensor);
+const podGlow = new THREE.Sprite(new THREE.SpriteMaterial({map:gtex,color:accent.clone(),transparent:true,blending:THREE.AdditiveBlending,depthWrite:false,opacity:.0}));
+podGlow.scale.set(3.4,3.4,1); podGlow.position.y = 1.2; band.add(podGlow);
+
+// beam
+const beamMat = new THREE.ShaderMaterial({
+  transparent:true,depthWrite:false,depthTest:false,side:THREE.DoubleSide,blending:THREE.AdditiveBlending,
+  uniforms:{uC:{value:accent.clone()},uS:{value:0},uT:{value:0}},
+  vertexShader:'varying vec2 vUv;varying vec3 vN;varying vec3 vV;void main(){vUv=uv;vec4 mv=modelViewMatrix*vec4(position,1.);vN=normalize(normalMatrix*normal);vV=normalize(-mv.xyz);gl_Position=projectionMatrix*mv;}',
+  fragmentShader:'uniform vec3 uC;uniform float uS;uniform float uT;varying vec2 vUv;varying vec3 vN;varying vec3 vV;void main(){float fr=pow(1.-abs(dot(vN,vV)),1.6);float along=pow(1.-vUv.y,1.3);float flick=.85+.15*sin(vUv.y*40.-uT*6.);float a=(fr*.9+.12)*along*flick*uS;gl_FragColor=vec4(uC*1.6,a);}'
+});
+const beam = new THREE.Mesh(new THREE.CylinderGeometry(.08,.8,3.3,64,1,true),beamMat);
+// cylinder: top radius small (pod), bottom wide; flip uv so y=0 at pod
+beam.position.y = 1.2-1.65; band.add(beam);
+
+/* cells */
+const N = mobile?260:520;
+const cellGeo = new THREE.SphereGeometry(.5,18,12);
+const cellMat = new THREE.MeshStandardMaterial({color:0xffffff,roughness:.35,metalness:.05,emissive:0x330000,emissiveIntensity:1});
+const cells = new THREE.InstancedMesh(cellGeo,cellMat,N); cells.frustumCulled=false; scene.add(cells);
+const cd = Array.from({length:N},()=>({x:Math.random()*20-10,y:(Math.random()-.5)*.9,z:(Math.random()-.5)*1.2,s:.06+Math.random()*.07,sp:.7+Math.random()*.7,ph:Math.random()*6.28,rt:Math.random()*6.28}));
+cells.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(N*3),3);
+const dummy = new THREE.Object3D(), cDark = new THREE.Color(0x4a0710), cBright = new THREE.Color(), tmp = new THREE.Color();
+const LANE_Y = -1.9;
+
+/* ===== CELL JOURNEY (wrist -> beam -> loop -> muscle) ===== */
+scene.fog = new THREE.FogExp2(0x05060a,0);
+const J = {};
+const jsEl = document.getElementById('journey');
+let jp = 0;
+const jRaw = () => clamp((scrollY-jsEl.offsetTop)/Math.max(1,jsEl.offsetHeight-innerHeight),0,1);
+{
+  const pts=[[0,0,12],[0,0,3],[0,0,-4],[1.6,.8,-14],[-1.8,-.6,-25],[1.5,1.1,-36],[-1.4,-.9,-47],[.4,.3,-58],[0,0,-66]].map(p=>new THREE.Vector3(...p));
+  J.curve = new THREE.CatmullRomCurve3(pts,false,'catmullrom',.5);
+  const TS = 700; J.TS = TS;
+  J.P = []; for(let i=0;i<=TS;i++) J.P.push(J.curve.getPointAt(i/TS));
+  const fr = J.curve.computeFrenetFrames(TS,false); J.T=fr.tangents; J.N=fr.normals; J.B=fr.binormals;
+  let bu=0,bd=1e9; for(let i=0;i<=TS*.5;i++){ const d=Math.abs(J.P[i].z); if(d<bd){bd=d;bu=i/TS;} } J.bandU=bu;
+  J.tap = u => 1-THREE.MathUtils.smoothstep(u,.78,.9)*.6+THREE.MathUtils.smoothstep(u,.94,1)*2.6;
+  function tube(ts,rs){
+    const g=new THREE.TubeGeometry(J.curve,ts,1,rs,false), pos=g.attributes.position, per=rs+1;
+    for(let i=0;i<=ts;i++){ const c=J.curve.getPointAt(i/ts), f=J.tap(i/ts);
+      for(let j=0;j<per;j++){ const k=i*per+j; pos.setXYZ(k,c.x+(pos.getX(k)-c.x)*f,c.y+(pos.getY(k)-c.y)*f,c.z+(pos.getZ(k)-c.z)*f); } }
+    g.computeVertexNormals(); return g;
+  }
+  J.group = new THREE.Group(); J.group.visible=false; scene.add(J.group);
+  J.wall = new THREE.MeshPhysicalMaterial({color:0x5a0f18,side:THREE.BackSide,transparent:true,opacity:.45,roughness:.55,emissive:0x1a0206,depthWrite:false});
+  J.group.add(new THREE.Mesh(tube(TS,28),J.wall));
+  J.wireMat = new THREE.MeshBasicMaterial({color:accent.clone(),wireframe:true,transparent:true,opacity:.06,blending:THREE.AdditiveBlending,depthWrite:false});
+  J.group.add(new THREE.Mesh(tube(160,16),J.wireMat));
+
+  // biconcave red blood cell (Evans-Fung profile)
+  const prof=[], c0=.2072,c1=2.0026,c2=-1.1228, h=r=>.5*Math.sqrt(Math.max(0,1-r*r))*(c0+c1*r*r+c2*r**4)*.62;
+  for(let i=0;i<=24;i++){ const r=i/24; prof.push(new THREE.Vector2(r,-h(r))); }
+  for(let i=23;i>=0;i--){ const r=i/24; prof.push(new THREE.Vector2(r,h(r))); }
+  J.cellG = new THREE.LatheGeometry(prof,48);
+  J.heroMat = new THREE.MeshPhysicalMaterial({color:0xb3121f,roughness:.32,clearcoat:.7,clearcoatRoughness:.25,emissive:accent.clone(),emissiveIntensity:0});
+  J.hero = new THREE.Mesh(J.cellG,J.heroMat); J.hero.scale.setScalar(.34); J.group.add(J.hero);
+  J.heroGlow = new THREE.Sprite(new THREE.SpriteMaterial({map:gtex,color:accent.clone(),transparent:true,blending:THREE.AdditiveBlending,depthWrite:false,opacity:0}));
+  J.group.add(J.heroGlow);
+  J.heroLight = new THREE.PointLight(0xff4d1a,0,9); J.group.add(J.heroLight);
+  J.camLight = new THREE.PointLight(0xffd7c8,0,10); scene.add(J.camLight);
+
+  // ambient cells flowing with the stream
+  J.N2 = mobile?110:230;
+  J.amb = new THREE.InstancedMesh(J.cellG,new THREE.MeshStandardMaterial({color:0xffffff,roughness:.4,emissive:0x220305}),J.N2);
+  J.amb.frustumCulled=false; J.amb.instanceColor=new THREE.InstancedBufferAttribute(new Float32Array(J.N2*3),3); J.group.add(J.amb);
+  J.cd = Array.from({length:J.N2},()=>({u:Math.random(),sp:.6+Math.random()*.8,th:Math.random()*6.283,r:.12+Math.random()*.62,s:.1+Math.random()*.1,ph:Math.random()*6.28}));
+
+  // muscle at the end of the line
+  const cv=document.createElement('canvas'); cv.width=16; cv.height=64; const cg=cv.getContext('2d');
+  cg.fillStyle='#2a0a10'; cg.fillRect(0,0,16,64); cg.fillStyle='#ffffff'; cg.fillRect(0,0,16,8); cg.fillStyle='#8a8a8a'; cg.fillRect(0,32,16,5);
+  const stripe=new THREE.CanvasTexture(cv); stripe.wrapS=stripe.wrapT=THREE.RepeatWrapping; stripe.repeat.set(1,22);
+  J.muscleMat=new THREE.MeshStandardMaterial({color:0x6a1822,roughness:.55,map:stripe,emissive:accent.clone(),emissiveMap:stripe,emissiveIntensity:0});
+  J.muscle=new THREE.Group();
+  const endP=J.P[TS], endT=J.T[TS];
+  J.muscle.position.copy(endP); J.muscle.quaternion.setFromUnitVectors(new THREE.Vector3(0,0,1),endT.clone().normalize());
+  for(let i=0;i<22;i++){
+    const g=new THREE.CylinderGeometry(.2+Math.random()*.1,.2+Math.random()*.1,14,10,1); g.rotateX(Math.PI/2); g.translate(0,0,5);
+    const m=new THREE.Mesh(g,J.muscleMat), a=i/22*6.283+Math.random()*.4, r=.6+Math.random()*1.7;
+    m.position.set(Math.cos(a)*r,Math.sin(a)*r,Math.random()*.4); J.muscle.add(m);
+  }
+  J.group.add(J.muscle);
+  J.marker=new THREE.Mesh(new THREE.RingGeometry(.93,1,64),new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.45,depthTest:false,depthWrite:false,side:THREE.DoubleSide,blending:THREE.AdditiveBlending}));
+  J.marker.renderOrder=10; J.group.add(J.marker);
+
+  // light-carried "handoff" particles at the muscle (illustrative)
+  J.NP=150; J.pg=new THREE.BufferGeometry(); J.pg.setAttribute('position',new THREE.BufferAttribute(new Float32Array(J.NP*3),3));
+  J.pm=new THREE.PointsMaterial({map:gtex,color:0xffd0a0,size:.42,transparent:true,blending:THREE.AdditiveBlending,depthWrite:false,opacity:0,sizeAttenuation:true});
+  J.pts=new THREE.Points(J.pg,J.pm); J.pts.frustumCulled=false; J.group.add(J.pts);
+  J.pd=Array.from({length:J.NP},()=>({d:new THREE.Vector3(Math.random()-.5,Math.random()-.5,Math.random()*.9+.1).normalize(),s:Math.random(),sp:.35+Math.random()*.5}));
+}
+const jv = {a:new THREE.Vector3(),cam:new THREE.Vector3(),look:new THREE.Vector3(),cell:new THREE.Vector3(),tmp:new THREE.Vector3()};
+const Yax = new THREE.Vector3(0,1,0);
+const jIdx = u => Math.round(clamp(u,0,1)*J.TS);
+function posAt(u,out){ const f=clamp(u,0,1)*J.TS, i=Math.min(J.TS-1,Math.floor(f)); return out.copy(J.P[i]).lerp(J.P[i+1],f-i); }
+const sstep = (x,a,b)=>THREE.MathUtils.smoothstep(x,a,b);
+function jUpdate(dt,time,jw){
+  J.group.visible = jw>.01; scene.fog.density = .03*jw;
+  if(!J.group.visible){ J.camLight.intensity=0; return false; }
+  const bu=J.bandU;
+  const keys=[[0,bu-.12],[.25,bu-.02],[.5,bu+.12],[.75,.82],[1,.985]];
+  let pc=keys[4][1];
+  for(let k=0;k<4;k++){ if(jp<=keys[k+1][0]){ const a=keys[k],b=keys[k+1]; pc=a[1]+(b[1]-a[1])*clamp((jp-a[0])/(b[0]-a[0]),0,1); break; } }
+  posAt(pc,jv.cell); const ci=jIdx(pc), T=J.T[ci];
+  const lit = sstep(pc,bu-.004,bu+.03), flash = Math.exp(-Math.pow((pc-bu)/.02,2));
+  const arrive = sstep(pc,.78,.97), release = sstep(pc,.84,.95);
+
+  // hero cell
+  J.hero.position.copy(jv.cell); J.hero.quaternion.setFromUnitVectors(Yax,T);
+  J.hero.rotateX(Math.sin(time*1.3)*.4); J.hero.rotateZ(Math.cos(time*.9)*.35);
+  J.hero.scale.setScalar(.3*(1+flash*.08));
+  J.heroMat.emissive.copy(accent); J.heroMat.emissiveIntensity = lit*.9+flash*.8;
+  J.heroGlow.position.copy(jv.cell); J.heroGlow.material.color.copy(accent); J.heroGlow.material.opacity=clamp(lit*.28+flash*.3,0,.7); J.heroGlow.scale.setScalar(1.7+flash*.9);
+  J.heroLight.position.copy(jv.cell); J.heroLight.color.copy(accent); J.heroLight.intensity=(lit*6+flash*9)*jw;
+  J.wall.emissive.copy(accent).multiplyScalar(.03+lit*.03); J.wireMat.color.copy(accent); J.wireMat.opacity=.05+lit*.08;
+
+  J.marker.position.copy(jv.cell); J.marker.quaternion.copy(camera.quaternion); J.marker.scale.setScalar(.62*(1+Math.sin(time*3)*.05)); J.marker.material.opacity=.4*(1-arrive*.7);
+  // camera rides just behind the cell
+  const uc=pc-.034; posAt(uc,jv.cam); const ii=jIdx(uc), ta=clamp((1-J.tap(uc))/.6,0,1), off=1-ta*.8;
+  jv.cam.addScaledVector(J.N[ii],(.55+mouse.x*.18)*off).addScaledVector(J.B[ii],(.3+mouse.y*.12)*off);
+  jv.look.copy(jv.cell).addScaledVector(T,.5);
+  J.camLight.position.copy(jv.cam); J.camLight.intensity=5*jw;
+
+  // ambient stream
+  for(let i=0;i<J.N2;i++){
+    const c=J.cd[i], u=(c.u+time*.018*c.sp)%1; posAt(u,jv.a); const k=jIdx(u), tp=J.tap(u);
+    jv.a.addScaledVector(J.N[k],Math.cos(c.th)*c.r*tp).addScaledVector(J.B[k],Math.sin(c.th)*c.r*tp);
+    dummy.position.copy(jv.a); dummy.rotation.set(time*c.sp+c.ph,time*.7*c.sp,c.ph);
+    const near=sstep(jv.a.distanceTo(jv.cam),.9,2.2); dummy.scale.setScalar(c.s*tp*near); dummy.updateMatrix(); J.amb.setMatrixAt(i,dummy.matrix);
+    const after=sstep(u,bu-.01,bu+.06)*(.2+.8*lit); tmp.copy(cDark).lerp(cBright,after); tmp.multiplyScalar(.9+after*.9); J.amb.setColorAt(i,tmp);
+  }
+  J.amb.instanceMatrix.needsUpdate=true; J.amb.instanceColor.needsUpdate=true;
+  J.amb.material.emissive.copy(accent).multiplyScalar(.04+lit*.1);
+
+  // muscle + handoff particles
+  J.muscleMat.emissive.copy(accent); J.muscleMat.emissiveIntensity=arrive*.9;
+  J.pm.opacity=release*.95; J.pm.color.copy(accent2).lerp(new THREE.Color(0xffffff),.45);
+  const pa=J.pg.attributes.position.array;
+  for(let i=0;i<J.NP;i++){ const p=J.pd[i], s=(time*p.sp*.5+p.s)%1, sp=s*3.2*release;
+    jv.tmp.copy(jv.cell).addScaledVector(p.d,sp).addScaledVector(T,s*1.2);
+    pa[i*3]=jv.tmp.x; pa[i*3+1]=jv.tmp.y; pa[i*3+2]=jv.tmp.z; }
+  J.pg.attributes.position.needsUpdate=true;
+  return true;
+}
+
+/* scene keyframes */
+const wide = () => innerWidth/innerHeight > 1.05 && innerWidth >= 900;
+const KEYS = {
+  hero:   ()=>({pos:[wide()?2.6:0,wide()?-.2:1.5,0],rot:[wide()?.85:.8,-.4,.1],scale:wide()?.88:.75,beam:.3,cells:.1,ox:.1,exp:0,glow:.3,spin:.18,cam:[0,.2,8.4]}),
+  wall:   ()=>({pos:[wide()?3.4:0,wide()?-.4:1.2,-4],rot:[.55,-.55,0],scale:.9,beam:0,cells:0,ox:0,exp:0,glow:.05,spin:.1,cam:[0,0,8.4]}),
+  light:  ()=>({pos:[0,wide()?-.15:.8,0],rot:[.35,.35,0],scale:wide()?.95:.8,beam:1,cells:.6,ox:1,exp:0,glow:.55,spin:.0,cam:[0,-.2,8.2]}),
+  anatomy:()=>({pos:[wide()?-2.2:0,wide()?-1.15:-.7,0],rot:[.95,.5,0],scale:wide()?.82:.55,beam:0,cells:0,ox:0,exp:1,glow:.45,spin:.05,cam:[0,0,8.4]}),
+  journey:()=>({pos:[0,0,0],rot:[0,0,0],scale:1.3,beam:.6,cells:0,ox:0,exp:0,glow:.5,spin:0,cam:[0,0,8.4],jw:1}),
+  quiet:  ()=>({pos:[wide()?4.2:2.2,wide()?-2.2:-3,-6],rot:[.5,.9,0],scale:.8,beam:0,cells:.08,ox:.2,exp:0,glow:.08,spin:.25,cam:[0,0,8.4]}),
+  cta:    ()=>({pos:[0,wide()?.9:1.0,-2.2],rot:[.5,0,0],scale:wide()?1.3:1.0,beam:.8,cells:.3,ox:.8,exp:0,glow:1.4,spin:.35,cam:[0,0,8.4]})
+};
+const flat = k => [...k.pos,...k.rot,k.scale,k.beam,k.cells,k.ox,k.exp,k.glow,k.spin,...k.cam,k.jw||0];
+// indices: 0-2 pos,3-5 rot,6 scale,7 beam,8 cells,9 ox,10 exp,11 glow,12 spin,13-15 cam
+const secs = [...document.querySelectorAll('[data-scene]')];
+const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
+const ease=t=>t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2;
+function target(){
+  const vc = scrollY + innerHeight*.5;
+  let i=0; for(;i<secs.length-1;i++){ if(vc < secs[i+1].offsetTop) break; }
+  const a=secs[i], b=secs[Math.min(i+1,secs.length-1)];
+  const A = flat(KEYS[a.dataset.scene]()), B = flat(KEYS[b.dataset.scene]());
+  let wt;
+  if(a.hasAttribute('data-pin')) wt=clamp((vc-(a.offsetTop+a.offsetHeight-innerHeight))/(innerHeight*.5),0,1);
+  else if(a.hasAttribute('data-late')) wt=clamp((vc-(a.offsetTop+a.offsetHeight-innerHeight*.7))/(innerHeight*.7),0,1);
+  else { const t=ease(clamp((vc-a.offsetTop)/Math.max(1,a.offsetHeight),0,1)); wt=clamp((t-.35)/.65,0,1); }
+  return A.map((v,k)=>v+(B[k]-v)*ease(wt));
+}
+let S = target(); let spinA = 0;
+
+function resize(){
+  const w=innerWidth,h=innerHeight; renderer.setSize(w,h,false);
+  camera.aspect=w/h; camera.updateProjectionMatrix();
+}
+addEventListener('resize',resize); resize();
+
+const aura = document.getElementById('aura');
+const FXs = window.FX;
+const H = {emit:0,sensor:0,pod:0,strap:0};
+const ray = new THREE.Raycaster(), plane = new THREE.Plane(new THREE.Vector3(0,0,1),1.2), pw = new THREE.Vector3(), nd = new THREE.Vector2();
+const shock = new THREE.Mesh(new THREE.RingGeometry(.94,1,96),new THREE.MeshBasicMaterial({color:accent.clone(),transparent:true,opacity:0,blending:THREE.AdditiveBlending,depthTest:false,depthWrite:false,side:THREE.DoubleSide}));
+shock.visible=false; scene.add(shock);
+const clock = new THREE.Clock(); const lookAt = new THREE.Vector3();
+function frame(){
+  const dt = Math.min(clock.getDelta(),.05), time = clock.elapsedTime;
+  const T = target(); const k = reduce?1:1-Math.exp(-dt*4.2);
+  for(let i=0;i<S.length;i++) S[i]+= (T[i]-S[i])*k;
+  accent.lerp(accentT,1-Math.exp(-dt*6)); accent2.lerp(accent2T,1-Math.exp(-dt*6));
+  FXs.burst=Math.max(0,FXs.burst-dt*.8); FXs.pulse=Math.max(0,FXs.pulse-dt*3.2);
+  const boost=FXs.boost, burst=FXs.burst, pulse=FXs.pulse;
+  const jw=S[16]; jp+=(jRaw()-jp)*(1-Math.exp(-dt*6));
+  for(const n in H) H[n]+=((FXs.hl===n?1:0)-H[n])*(1-Math.exp(-dt*10));
+
+  band.position.set(S[0],S[1],S[2]);
+  spinA += dt*S[12]*(1+boost*7);
+  const ry0=S[4]+spinA+mouse.x*.25+FXs.dragRot+Math.sin(time*.5)*.05;
+  const ry = jw>.001 ? (((ry0+Math.PI)%(Math.PI*2)+Math.PI*2)%(Math.PI*2)-Math.PI)*(1-jw) : ry0;
+  band.rotation.set(S[3]+(mouse.y*.12+FXs.dragX)*(1-jw), ry, S[5]);
+  band.scale.setScalar(S[6]*(1+pulse*.015+burst*.04));
+  camera.position.set(S[13],S[14],S[15]); lookAt.set(S[13]*.5,0,0);
+  const inJ = jUpdate(dt,time,jw);
+  if(inJ){ camera.position.lerp(jv.cam,jw); lookAt.lerp(jv.look,jw); }
+  const fovT=36+jw*14; if(Math.abs(camera.fov-fovT)>.05){ camera.fov=fovT; camera.updateProjectionMatrix(); }
+  camera.lookAt(lookAt);
+
+  // explode
+  const e=S[10]; pod.position.y=1.38+e*1.7; ringL.position.y=1.52+e*2.5; plate.position.y=1.2+e*.55; podGlow.position.y=1.2+e*.9;
+  podGlow.scale.setScalar(3.4+Math.max(0,S[11]-1)*6+burst*2);
+  // part highlight (anatomy hover)
+  strapMat.emissive.copy(accent).multiplyScalar(.015+H.strap*.55);
+  podMat.emissive.copy(accent).multiplyScalar(.025+H.pod*.4);
+  plateMat.emissive.copy(accent).multiplyScalar(.08+H.emit*.5);
+  sensorMat.emissive.set(0xffffff).multiplyScalar(H.sensor*.7); sensor.scale.setScalar(1+H.sensor*.5);
+  strap.scale.set(1+H.strap*.015,1+H.strap*.015,2.8);
+  ringMat.emissive.copy(accent); ledMat.emissive.copy(accent);
+  ringMat.emissiveIntensity = 2+Math.sin(time*2.4)*.5+H.pod*3.5+boost*4+pulse*3;
+  ledMat.emissiveIntensity = 3+H.emit*7+boost*5+pulse*2;
+  podGlow.material.color.copy(accent); podGlow.material.opacity = clamp(S[11]*.55*(1-e*.6)+boost*.5+pulse*.12+burst*.4,0,1.3);
+  rimA.color.copy(accent); rimA.intensity = 30+S[11]*80+boost*90+burst*60;
+
+  // beam
+  beamMat.uniforms.uC.value.copy(accent);
+  beamMat.uniforms.uS.value = S[7]*(.85+.15*Math.sin(time*3)) + boost*1.1; beamMat.uniforms.uT.value = time;
+  beam.visible = S[7]>.01 || boost>.01;
+  aura.style.opacity = clamp((S[11]-1)/.7,0,1)*.95;
+
+  // shockwave when the hold completes
+  shock.visible = burst>.01;
+  if(shock.visible){ shock.position.copy(band.position); shock.lookAt(camera.position); shock.scale.setScalar(.6+(1-burst)*11); shock.material.opacity=burst*.85; shock.material.color.copy(accent); }
+
+  // cells (with cursor repel + boost)
+  const bx = band.position.x, vis = Math.max(S[8],boost*.7), ox = Math.max(S[9],boost);
+  cBright.copy(accent).lerp(new THREE.Color(0xffffff),.25);
+  cells.visible = vis>.01;
+  if(cells.visible){
+    const hasPtr = FXs.ndc.x>-5;
+    if(hasPtr){ nd.set(FXs.ndc.x,FXs.ndc.y); ray.setFromCamera(nd,camera); if(!ray.ray.intersectPlane(plane,pw)) pw.set(99,99,0); } else pw.set(99,99,0);
+    const spd = 1+boost*2.6, decay = 1-Math.min(1,dt*2.2);
+    for(let i=0;i<N;i++){
+      const c=cd[i]; c.x += dt*c.sp*(.9+vis*.4)*spd; if(c.x>10) c.x-=20;
+      c.ox=c.ox||0; c.oy=c.oy||0;
+      const y = LANE_Y + c.y*.8 + Math.sin(c.x*.6+c.ph)*.22;
+      const px=c.x+c.ox, py=y+c.oy;
+      const ddx=px-pw.x, ddy=py-pw.y, dd=Math.hypot(ddx,ddy);
+      if(dd<1.6){ const f=(1.6-dd)/1.6, inv=1/(dd+1e-3); c.ox+=ddx*inv*f*dt*22; c.oy+=ddy*inv*f*dt*22; }
+      c.ox*=decay; c.oy*=decay;
+      const near = Math.exp(-Math.pow((c.x-bx)/1.3,2));
+      dummy.position.set(px,py,c.z-1.2); c.rt+=dt*(.8+boost*3);
+      dummy.rotation.set(c.rt,c.rt*.7,c.ph); const sc=c.s*(1+near*.35+burst*.5)*Math.min(1,vis*1.4); dummy.scale.set(sc*1.5,sc*1.5,sc*.6); dummy.updateMatrix();
+      cells.setMatrixAt(i,dummy.matrix);
+      const after = clamp((c.x-bx)/2.2+.35,0,1)*ox;
+      tmp.copy(cDark).lerp(cBright,after); tmp.multiplyScalar(1+near*1.4+boost*.5+burst*1.2+Math.hypot(c.ox,c.oy)*.6);
+      cells.setColorAt(i,tmp);
+    }
+    cells.instanceMatrix.needsUpdate=true; cells.instanceColor.needsUpdate=true;
+    cellMat.emissive.copy(accent).multiplyScalar(.12+ox*.2);
+  }
+  renderer.render(scene,camera);
+  requestAnimationFrame(frame);
+}
+frame();
+}
+}
+</script>
+<script type="module">
+/* ---- Infrared vision: DitherVeil fed with a procedurally drawn image (no external assets) ---- */
+function drawSource(){
+  const W=1600,H=900;
+  const mk=()=>{const c=document.createElement('canvas');c.width=W;c.height=H;return c;};
+  let s=41; const rnd=()=>{s=(s*16807)%2147483647;return s/2147483647;};
+  const out=mk(), g=out.getContext('2d');
+
+  /* ---- pose: side-view sprinter, mid-stride, facing right ---- */
+  const J={ head:[914,203], neck:[886,262], sh:[858,302], hip:[758,468],
+    fEl:[950,384], fHa:[1008,322], bEl:[750,374], bHa:[688,436],
+    fKn:[910,530], fAn:[858,664], fTo:[932,678],
+    bKn:[684,614], bAn:[558,696], bTo:[512,744] };
+  const taper=(c,a,b,wa,wb)=>{
+    const dx=b[0]-a[0],dy=b[1]-a[1],L=Math.hypot(dx,dy),nx=-dy/L,ny=dx/L;
+    c.beginPath(); c.moveTo(a[0]+nx*wa/2,a[1]+ny*wa/2); c.lineTo(b[0]+nx*wb/2,b[1]+ny*wb/2);
+    c.lineTo(b[0]-nx*wb/2,b[1]-ny*wb/2); c.lineTo(a[0]-nx*wa/2,a[1]-ny*wa/2); c.closePath(); c.fill();
+    c.beginPath(); c.arc(a[0],a[1],wa/2,0,6.283); c.fill(); c.beginPath(); c.arc(b[0],b[1],wb/2,0,6.283); c.fill();
+  };
+  const silhouette=c=>{
+    c.fillStyle='#fff';
+    taper(c,J.sh,J.hip,92,74);                                  // torso
+    taper(c,J.neck,J.sh,30,40);
+    c.save(); c.translate(J.head[0],J.head[1]); c.rotate(.28); c.beginPath(); c.ellipse(0,0,33,41,0,0,6.283); c.fill(); c.restore();
+    taper(c,J.sh,J.bEl,42,30); taper(c,J.bEl,J.bHa,30,20);     // back arm
+    c.beginPath(); c.arc(J.bHa[0],J.bHa[1],13,0,6.283); c.fill();
+    taper(c,J.hip,J.bKn,82,54); taper(c,J.bKn,J.bAn,54,30); taper(c,J.bAn,J.bTo,28,16);   // back leg (push-off)
+    taper(c,J.hip,J.fKn,84,56); taper(c,J.fKn,J.fAn,56,32); taper(c,J.fAn,J.fTo,30,18);   // front leg (knee drive)
+    taper(c,J.sh,J.fEl,44,32); taper(c,J.fEl,J.fHa,32,22);     // front arm
+    c.beginPath(); c.arc(J.fHa[0],J.fHa[1],14,0,6.283); c.fill();
+  };
+  const mask=mk(); silhouette(mask.getContext('2d'));
+
+  /* ---- backdrop: calm, one light source ---- */
+  const bg=g.createRadialGradient(W*.52,H*.46,40,W*.52,H*.5,W*.6);
+  bg.addColorStop(0,'#27090f'); bg.addColorStop(.5,'#0e0508'); bg.addColorStop(1,'#04050a');
+  g.fillStyle=bg; g.fillRect(0,0,W,H);
+  // track lanes receding to the right
+  g.strokeStyle='rgba(255,140,100,.10)'; g.lineWidth=2;
+  for(let k=0;k<5;k++){ const y=770+k*34; g.beginPath(); g.moveTo(0,y); g.lineTo(W,y-k*6); g.stroke(); }
+  // floor glow
+  const fl=g.createRadialGradient(780,775,10,780,775,380); fl.addColorStop(0,'rgba(255,90,50,.35)'); fl.addColorStop(1,'rgba(255,90,50,0)');
+  g.save(); g.scale(1,.18); g.translate(0,775*(1/.18-1)); g.fillStyle=fl; g.fillRect(300,775,960,1200); g.restore();
+  // speed streaks trailing behind
+  for(let i=0;i<16;i++){
+    const y=250+rnd()*470, x1=60+rnd()*420, len=260+rnd()*520, x0=Math.max(0,x1-len);
+    const lg=g.createLinearGradient(x0,0,x1+len*.35,0); lg.addColorStop(0,'rgba(255,110,70,0)'); lg.addColorStop(1,`rgba(255,150,100,${.12+rnd()*.28})`);
+    g.strokeStyle=lg; g.lineWidth=1.5+rnd()*2.2; g.beginPath(); g.moveTo(x0,y); g.lineTo(x1+len*.35,y); g.stroke();
+  }
+  g.save(); g.shadowColor='rgba(255,90,50,.9)'; g.shadowBlur=70; g.globalAlpha=.5; g.drawImage(mask,0,0); g.restore();
+
+  /* ---- body: thermal fill + heat zones + vessels ---- */
+  const body=mk(), b=body.getContext('2d');
+  const base=b.createLinearGradient(0,150,0,780); base.addColorStop(0,'#8a2220'); base.addColorStop(.55,'#7d1c1f'); base.addColorStop(1,'#3d0b13');
+  b.fillStyle=base; b.fillRect(0,0,W,H);
+  const hot=(x,y,r,c,a)=>{ const rg=b.createRadialGradient(x,y,0,x,y,r); rg.addColorStop(0,`rgba(${c},${a})`); rg.addColorStop(1,`rgba(${c},0)`); b.fillStyle=rg; b.fillRect(x-r,y-r,r*2,r*2); };
+  hot(830,370,150,'255,120,60',.8); hot(842,345,70,'255,240,200',.95);            // chest/heart
+  hot(840,500,120,'255,150,70',.85); hot(715,540,115,'255,140,70',.7);            // thighs
+  hot(884,610,80,'255,130,60',.6); hot(610,655,80,'255,130,60',.6);               // calves
+  hot(920,200,60,'255,170,120',.5);                                              // head
+  hot(960,350,60,'255,150,80',.5);                                               // front forearm
+  const vein=(pts,w)=>{ for(const [lw,col,blur] of [[w*2.6,'rgba(255,80,40,.45)',20],[w,'rgba(255,230,205,.95)',7]]){
+      b.lineCap='round'; b.lineJoin='round'; b.lineWidth=lw; b.strokeStyle=col; b.shadowColor='#ff4a22'; b.shadowBlur=blur;
+      b.beginPath(); b.moveTo(pts[0][0],pts[0][1]); for(let i=1;i<pts.length;i++) b.lineTo(pts[i][0],pts[i][1]); b.stroke(); } };
+  const twig=(x,y,a,len,w,d)=>{
+    if(d<=0) return; const x2=x+Math.cos(a)*len, y2=y+Math.sin(a)*len;
+    b.lineCap='round'; b.lineWidth=w; b.strokeStyle='rgba(255,215,185,.8)'; b.shadowColor='#ff4a22'; b.shadowBlur=8;
+    b.beginPath(); b.moveTo(x,y); b.quadraticCurveTo((x+x2)/2+(rnd()-.5)*len*.35,(y+y2)/2+(rnd()-.5)*len*.35,x2,y2); b.stroke();
+    twig(x2,y2,a+.45+rnd()*.3,len*.7,w*.75,d-1); twig(x2,y2,a-.45-rnd()*.3,len*.7,w*.75,d-1);
+  };
+  const lines=[
+    [[J.neck,[850,330],[800,410],J.hip],5],
+    [[J.hip,J.fKn,J.fAn,J.fTo],5],[[J.hip,J.bKn,J.bAn,J.bTo],5],
+    [[J.sh,J.fEl,J.fHa],3.5],[[J.sh,J.bEl,J.bHa],3.5]
+  ];
+  for(const [pts,w] of lines){ vein(pts,w);
+    for(let i=0;i<pts.length-1;i++){ const a=pts[i],c=pts[i+1];
+      for(const t of [.3,.7]){ const x=a[0]+(c[0]-a[0])*t, y=a[1]+(c[1]-a[1])*t, ang=Math.atan2(c[1]-a[1],c[0]-a[0]);
+        for(const side of [-1,1]) twig(x,y,ang+side*(1.1+rnd()*.3),22+rnd()*20,2.2,2); } } }
+  b.shadowBlur=0;
+  b.globalCompositeOperation='destination-in'; b.drawImage(mask,0,0); b.globalCompositeOperation='source-over';
+  // motion ghosts behind the runner
+  for(let i=3;i>=1;i--){ g.save(); g.globalAlpha=.16/i*1.4; g.translate(-i*46,0); g.filter='blur('+(i*2)+'px)'; g.drawImage(body,0,0); g.restore(); }
+  g.drawImage(body,0,0);
+  // rim light on the lit (front) edge
+  g.save(); g.globalCompositeOperation='lighter'; g.globalAlpha=.35; g.shadowColor='#ffb48a'; g.shadowBlur=14; g.drawImage(mask,3,-2); g.restore();
+  g.globalCompositeOperation='destination-over'; g.globalCompositeOperation='source-over';
+
+  /* ---- the band, on the front wrist ---- */
+  const ang=Math.atan2(J.fHa[1]-J.fEl[1],J.fHa[0]-J.fEl[0]);
+  g.save(); g.translate(J.fHa[0]-16*Math.cos(ang),J.fHa[1]-16*Math.sin(ang)); g.rotate(ang);
+  g.shadowColor='#ff7a3c'; g.shadowBlur=30; g.fillStyle='#0a0b10'; g.strokeStyle='#ffb48a'; g.lineWidth=2.5;
+  g.beginPath(); g.roundRect(-12,-24,24,48,8); g.fill(); g.stroke();
+  g.shadowBlur=16; g.fillStyle='#ff8a4a'; g.beginPath(); g.arc(0,0,5,0,6.283); g.fill(); g.restore();
+
+  /* ---- fine scan lines + three labels ---- */
+  g.fillStyle='rgba(0,0,0,.16)'; for(let y=0;y<H;y+=4) g.fillRect(0,y,W,1.5);
+  g.font='500 22px "JetBrains Mono",ui-monospace,monospace'; g.textBaseline='middle';
+  const label=(txt,x,y,tx,ty,left)=>{ g.strokeStyle='rgba(255,200,170,.7)'; g.lineWidth=1.5; g.beginPath(); g.moveTo(x,y); g.lineTo(tx,ty); g.lineTo(left?tx-70:tx+70,ty); g.stroke();
+    g.fillStyle='rgba(255,220,195,.96)'; g.textAlign=left?'right':'left'; g.fillText(txt,left?tx-84:tx+84,ty); g.beginPath(); g.arc(x,y,5,0,6.283); g.fill(); };
+  return out.toDataURL('image/png');
+}
+const box = document.getElementById('veil');
+try{
+  const { createDitherVeil } = await import('./dither-veil.js');
+  const c1 = getComputedStyle(document.documentElement).getPropertyValue('--c1').trim() || '#ff4d1a';
+  const veil = createDitherVeil(box,{
+    src:drawSource(), fit:'cover', pattern:'floyd', pixelSize:2, inkColor:'#06070c', paperColor:'#ffcdb5',
+    contrast:1.25, revealRadius:260, softness:.7, linger:1.4, rimColor:c1, rim:.1, wander:true, clickBurst:true
+  });
+  addEventListener('modechange',e=>veil.update({rimColor:e.detail.c1}));
+  document.querySelectorAll('.vctl button[data-pattern]').forEach(b=>b.addEventListener('click',()=>{
+    document.querySelectorAll('.vctl button[data-pattern]').forEach(x=>x.classList.toggle('on',x===b));
+    veil.update({pattern:b.dataset.pattern});
+  }));
+  const rgbBtn=document.querySelector('.vctl .alt');
+  rgbBtn.addEventListener('click',()=>{ const on=rgbBtn.getAttribute('aria-pressed')!=='true'; rgbBtn.setAttribute('aria-pressed',on); veil.update({palette:on?'rgb':'duotone'}); });
+}catch(err){
+  console.warn('DitherVeil unavailable',err);
+  box.parentElement.style.display='none';
+}
+</script>
+<script type="module">
+/* ---- Signal orb: re-tints with the mode, throbs with the page heartbeat ---- */
+let createSignalOrb=null; try{ ({createSignalOrb} = await import('./signal-orb.js')); }catch(e){ console.warn('Signal orb unavailable',e); }
+const canvas = document.getElementById('orbCanvas'), label = document.getElementById('orbState');
+const mix = (hex,amt)=>{ const n=parseInt(hex.slice(1),16); const c=[n>>16&255,n>>8&255,n&255].map(v=>Math.round(v+(255-v)*amt)); return '#'+c.map(v=>v.toString(16).padStart(2,'0')).join(''); };
+const STATE = { endure:'listening', sprint:'speaking', recover:'idle' };
+const root = document.documentElement;
+const startC1 = getComputedStyle(root).getPropertyValue('--c1').trim() || '#ff4d1a';
+const orb = !createSignalOrb ? {supported:false} : createSignalOrb(canvas,{ state:'listening', color:startC1, highlight:mix(startC1,.7), intensity:1.05 });
+if(orb.supported){
+  let current = 'endure';
+  const apply = () => { orb.update({ state:STATE[current] }); label.textContent = STATE[current]; };
+  addEventListener('modechange',e=>{
+    const k = [...document.querySelectorAll('.tabs button')].find(b=>b.classList.contains('on'))?.dataset.mode || 'endure';
+    current = k;
+    orb.update({ state:STATE[k], color:e.detail.c1, highlight:mix(e.detail.c1,.7) });
+    label.textContent = STATE[k];
+  });
+  // heartbeat -> amplitude (FX.pulse is set by the page's beat loop)
+  const tick = () => { const p = window.FX ? window.FX.pulse : 0; orb.update({ level: Math.min(1, .1 + p*.6) }); requestAnimationFrame(tick); };
+  tick();
+}
+</script>
+<script>addEventListener('pointermove',()=>document.querySelector('.hero').classList.add('live'),{once:true});</script>
+</body>
+</html>
