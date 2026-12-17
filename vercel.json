@@ -1,0 +1,5 @@
+{
+  "redirects": [
+    { "source": "/", "destination": "/designs/d-infra-mix.html", "permanent": false }
+  ]
+}
